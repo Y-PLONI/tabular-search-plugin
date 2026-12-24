@@ -19,7 +19,7 @@
     const scrim = h('div', { class: 'dialog-scrim' });
     const footer = h('div', { class: 'dialog-actions' });
     const panel = h('section', {
-      class: 'dialog dialog-' + (opts.size || 'md'),
+      class: 'dialog dialog-' + (opts.size || 'md') + (opts.className ? ' ' + opts.className : ''),
       role: 'dialog',
       'aria-modal': 'true',
       'aria-label': opts.title,
@@ -45,6 +45,7 @@
     function setActions(actions) {
       D.clear(footer);
       (actions || []).forEach(function (action) {
+        if (!action) return;
         if (action === 'spacer') {
           footer.appendChild(h('span', { class: 'spacer' }));
           return;

@@ -1,0 +1,18 @@
+Tanakh root data (js/data/tanakh-roots.js)
+
+Original work of the Open Scriptures Hebrew Bible available at
+https://github.com/openscriptures/morphhb
+Credit: the Open Scriptures Hebrew Bible Project.
+
+Lemma and morphology data (morphhb) and the lexicon files (HebrewLexicon,
+https://github.com/openscriptures/HebrewLexicon) are licensed under the
+Creative Commons Attribution 4.0 International license:
+https://creativecommons.org/licenses/by/4.0/
+
+The Westminster Leningrad Codex text, and the text of Strong's Hebrew
+dictionary, are in the public domain.
+
+Changes made: the data was converted to JavaScript; niqqud and accents were
+removed from the word forms; the forms were grouped by dictionary entry, with
+their binyan and tense, and the neighbouring words of homographs were added.
+The Open Scriptures project does not endorse this plugin.

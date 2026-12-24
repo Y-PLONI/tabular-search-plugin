@@ -37,7 +37,7 @@
         if (!tag) return;
         const name = tag[2].toLowerCase();
         if (name === 'br' || name === 'p' || name === 'div') flush();
-        else if (name === 'b' || name === 'strong' || name === 'mark') depth += tag[1] ? -1 : 1;
+        else if (name === 'b' || name === 'strong' || name === 'mark' || name === 'font') depth += tag[1] ? -1 : 1;
         return;
       }
       const text = part.replace(/&[a-z#0-9]+;/gi, function (e) { return ENTITIES[e.toLowerCase()] || ' '; })
@@ -53,6 +53,9 @@
     flush();
     return tokens;
   }
+
+  /** A word without gershayim / geresh (the engine finds נפ"ל as נפל). */
+  function stripQuotes(word) { return word.replace(/["'״׳]/g, ''); }
 
   function cleanWord(raw) {
     let w = raw.replace(MARKS, '').replace(/״/g, '"').replace(/׳/g, "'");
@@ -75,16 +78,39 @@
           regex: patterns.length ? new RegExp('^(?:' + patterns.join('|') + ')$') : null,
           trustHighlight: column.alts.some(function (a) { return a.pattern == null; }),
           loose: column.loose ? new RegExp('^(?:' + column.loose + ')$') : null,
+          bare: !!column.bare, // a root: a line where it is only inside an acronym is dropped
+          exclude: column.exclude && column.exclude.length ? column.exclude.map(stripQuotes) : null, // forms removed by the user
+          // Tanakh roots of the column: a homograph of another entry in this place is not counted
+          tanakh: column.tanakh && column.tanakh.length ? column.tanakh.slice() : null,
+          others: !!column.others, // the column also has alternatives that are not Tanakh roots
         };
       }),
       gaps: spec.gaps,
     };
   }
 
+  function roots() {
+    if (typeof module === 'object' && module.exports) return require('./roots.js');
+    return typeof self !== 'undefined' ? self.BIRoots : null;
+  }
+
+  /** false = the word here is, by its neighbours in the Tanakh, an entry of the root that was not chosen. */
+  function tanakhOk(tokens, i, column) {
+    if (!column.tanakh || column.others) return true;
+    const R = roots();
+    if (!R || !R.tanakhWordOk) return true;
+    const prev = i > 0 ? tokens[i - 1].word : '';
+    const next = i + 1 < tokens.length ? tokens[i + 1].word : '';
+    return column.tanakh.some(function (text) { return R.tanakhWordOk(text, tokens[i].word, prev, next); });
+  }
+
   function positions(tokens, column) {
     const out = [];
     tokens.forEach(function (t, i) {
-      if ((column.regex && column.regex.test(t.word)) || (column.trustHighlight && t.highlighted)) out.push(i);
+      if (column.exclude && column.exclude.indexOf(stripQuotes(t.word)) !== -1) return;
+      if ((column.regex && column.regex.test(t.word)) || (column.trustHighlight && t.highlighted)) {
+        if (tanakhOk(tokens, i, column)) out.push(i);
+      }
     });
     return out;
   }
@@ -107,7 +133,10 @@
     for (let i = 0; i < lists.length; i++) {
       if (lists[i].length) continue;
       const loose = compiled.columns[i].loose;
-      if (loose && tokens.some(function (t) { return loose.test(t.word); })) return false;
+      const bare = compiled.columns[i].bare;
+      if (loose && tokens.some(function (t) { return loose.test(bare ? stripQuotes(t.word) : t.word); })) return false;
+      const excl = compiled.columns[i].exclude;
+      if (excl && tokens.some(function (t) { return excl.indexOf(stripQuotes(t.word)) !== -1; })) return false;
       unknown = true;
     }
     if (unknown) return null;
@@ -132,5 +161,5 @@
     return hits.filter(function (hit) { return check(hit.text, compiled) !== false; });
   }
 
-  return { tokenize, compile, check, filterHits };
+  return { tokenize, compile, check, filterHits, stripQuotes };
 });

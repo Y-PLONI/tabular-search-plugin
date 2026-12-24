@@ -17,15 +17,20 @@
   const api = factory(
     isNode ? require('./model.js') : root.BIModel,
     isNode ? require('./regex.js') : root.BIRegex,
-    isNode ? require('./syntax.js') : root.BISyntax
+    isNode ? require('./syntax.js') : root.BISyntax,
+    isNode ? require('./roots.js') : root.BIRoots
   );
   if (isNode) module.exports = api;
   else root.BICompile = api;
-})(typeof self !== 'undefined' ? self : this, function (M, R, S) {
+})(typeof self !== 'undefined' ? self : this, function (M, R, S, Roots) {
   'use strict';
 
   const DEFAULT_PAGE_SIZE = 50;
   const TAB_EXCLUDED = ['order', 'limit', 'offset', 'grouping', 'includeBookCounts'];
+  /** A Tanakh root with up to this many forms is searched by its exact forms (search.query). */
+  const TANAKH_MAX_FORMS = 400;
+  /** Options that make no sense on an exact form (it already has its prefixes and suffixes). */
+  const TANAKH_DROP_FLAGS = ['ש', 'ח', 'ק', 'ס', 'ד', 'מ', 'ע', 'ללא שמות עצם'];
 
   function warn(list, code, text) {
     if (!list.some(function (w) { return w.code === code; })) list.push({ code, text });
@@ -64,13 +69,36 @@
         addWord(field.text, ownFlags);
       });
       function addWord(text, flags) {
-        const kind = M.classifyText(text);
-        const word = M.normalizeWord(text);
+        const kind = M.wordKind(text, flags);
+        const word = M.searchWord(text, flags);
         if (kind === 'invalid') {
           errors.push(label + ': "' + word + '" – כל שדה מכיל מילה אחת בלבד (בלי רווח או מקף).');
           return;
         }
         if (kind === 'pattern') pattern = true;
+        if (kind === 'root' && Roots.usesTanakh(word)) {
+          // A Tanakh root: its exact forms (prefixes/suffixes included) become plain
+          // alternatives of the column, searched by search.query inside the chosen
+          // books. The regex path searched the whole library (capped) and lost them.
+          const removed = Roots.excludedForms(word);
+          const forms = Roots.tanakhForms(word).filter(function (f) { return removed.indexOf(f) === -1; });
+          if (forms.length && forms.length <= TANAKH_MAX_FORMS) {
+            warn(warnings, 'root-' + word, Roots.describe(word, { defective: flags.indexOf('ח') !== -1, exactForms: true }));
+            const plain = flags.filter(function (f) { return TANAKH_DROP_FLAGS.indexOf(f) === -1; });
+            forms.forEach(function (f) {
+              if (!words.some(function (w) { return w.text === f; })) words.push({ text: f, flags: plain, kind: 'word', tanakhRoot: word });
+            });
+            return;
+          }
+          if (forms.length > TANAKH_MAX_FORMS) {
+            warn(warnings, 'root-many-' + word, 'שורש ' + word + ' בתנ"ך: ' + forms.length + ' צורות – יותר מ-' + TANAKH_MAX_FORMS +
+              '. החיפוש ייעשה לפי תבנית (ביטוי רגולרי). לצמצום: לבחור פחות ערכים או נטיות ב"צורות השורש".');
+          }
+        }
+        if (kind === 'root') {
+          pattern = true;
+          warn(warnings, 'root-' + word, Roots.describe(word, Roots.optsOf(flags)));
+        }
         if (words.some(function (w) { return w.text === word; })) return;
         words.push({ text: word, flags, kind });
       }
@@ -230,7 +258,6 @@
         params.proximityScope = 'sameParagraph';
       } else if (kind === 'document') {
         params.proximityScope = 'sameSection';
-        warn(warnings, 'document', '≈ בתוך מסמך: באוצריא – תחת אותה כותרת (פרק, סימן).');
       }
     }
 
@@ -316,6 +343,26 @@
   }
 
   /** Conditions verify.js checks on each line: per-alternative patterns and pair distances. */
+  /** Forms removed in "צורות שנמצאו" for the roots of a column. */
+  function excludesOf(column) {
+    const out = [];
+    column.words.forEach(function (w) {
+      if (w.kind !== 'root') return;
+      Roots.excludedForms(w.text).forEach(function (f) { if (out.indexOf(f) === -1) out.push(f); });
+    });
+    return out;
+  }
+
+  /** The Tanakh roots of a column (expanded to forms, or searched by their pattern). */
+  function tanakhRootsOf(column) {
+    const out = [];
+    column.words.forEach(function (w) {
+      const r = w.tanakhRoot || (w.kind === 'root' && Roots.usesTanakh(w.text) ? w.text : null);
+      if (r && out.indexOf(r) === -1) out.push(r);
+    });
+    return out;
+  }
+
   function verifySpec(query, all, positive) {
     const gaps = gapsFor(query, all, positive);
     const kind = query.proximity.kind;
@@ -329,9 +376,13 @@
         return {
           alts: c.words.map(function (w) {
             const checkable = R.unsupportedFlags(w).length === 0 && !query.includeAcronyms;
-            return { pattern: checkable ? R.wordFragment(w) : null };
+            return { pattern: checkable ? R.wordFragment(w, true) : null };
           }),
           loose: looseOk ? R.columnToRegex(unionWords) : null,
+          bare: c.words.some(function (w) { return w.kind === 'root'; }),
+          exclude: excludesOf(c),
+          tanakh: tanakhRootsOf(c),
+          others: c.words.some(function (w) { return !w.tanakhRoot && !(w.kind === 'root' && Roots.usesTanakh(w.text)); }),
         };
       }),
       gaps: gaps.map(function (g) {
@@ -347,7 +398,7 @@
 
   function regexLimits(regex, ctx, query, warnings) {
     if (regex.length - 2 > REGEX_MAX_PATTERN) {
-      warn(warnings, 'regex-long', 'הביטוי ארוך מ-' + REGEX_MAX_PATTERN + ' תווים – הוא ייפתח בחיפוש של אוצריא.');
+      warn(warnings, 'regex-long', 'הביטוי ארוך מדי: יותר מ-' + REGEX_MAX_PATTERN + ' תווים, והחיפוש לא יתבצע (אוצריא מגבילה את אורך הביטוי, ואי אפשר להעביר אותו לחיפוש של אוצריא). כדי לקצר: להסיר מילים חילופיות או צורות ניקוד, לצמצם את המילה, או לחלק לכמה חיפושים.');
     }
     const scope = ctx && ctx.scope;
     if (!query.searchAll && scope && scope.eras && scope.eras.length) {
@@ -372,6 +423,13 @@
     result.params = Object.assign({ query: regex }, settings, pagingOf(ctx));
     result.tab = { query: regex, settings };
     return result;
+  }
+
+  /** A word of two letters with grammatical prefixes: the engine adds none, so it needs a pattern. */
+  function shortPrefix(f) {
+    if (R.optionsOf(f.flags).indexOf('קידומות דקדוקיות') === -1) return false;
+    const word = String(M.searchWord(f.text, f.flags) || '');
+    return /^[א-ת]{2}$/.test(word);
   }
 
   /**
@@ -409,13 +467,14 @@
     const pairCheck = needsPairCheck(query, gapsFor(query, all, positive));
     const perField = all.some(function (c) { return c.perField; });
     const usesPattern = all.some(function (c) { return c.pattern; });
+    const short = all.some(function (c) { return c.words.some(shortPrefix); });
     let built = null;
     let checkFields = false;
 
     if (usesPattern) {
       result.route = 'regex';
       built = compileRegex(query, ctx, all, errors, warnings);
-    } else if (perField) {
+    } else if (perField || short) {
       // Alternatives with their own options: one regex with a sub-pattern per
       // alternative when it fits, otherwise a broader search checked here.
       const regexReady = !(ctx && ctx.noRegex) && !all.some(function (c) { return c.negated; }) &&
@@ -429,14 +488,15 @@
           result.route = 'regex';
           built = regex;
           trial.filter(function (w) { return w.code !== 'regex-route'; }).forEach(function (w) { warn(warnings, w.code, w.text); });
-          warn(warnings, 'per-alt-regex', PER_ALT_REGEX_TEXT);
+          if (perField) warn(warnings, 'per-alt-regex', PER_ALT_REGEX_TEXT);
         }
       }
       if (!built) {
         result.route = 'plugin';
         built = compilePlugin(query, ctx, all, errors, warnings);
         checkFields = true;
-        warn(warnings, 'per-alt-check', PER_ALT_CHECK_TEXT);
+        if (short) warn(warnings, 'short-prefix', '≈ למילה של שתי אותיות לא נוספו כאן קידומות דקדוקיות (אפשרות אחרת בחיפוש אינה מאפשרת זאת).');
+        if (perField) warn(warnings, 'per-alt-check', PER_ALT_CHECK_TEXT);
         const unchecked = ignoredRegexFlags(all, query);
         if (unchecked.length) {
           warn(warnings, 'per-alt-unchecked', '≈ לפי חלופה לא נבדקים: ' + unchecked.map(M.flagLabel).join(', ') +
@@ -452,7 +512,18 @@
     result.ok = true;
     result.params = built.params;
     result.tab = built.tab;
-    result.verify = pairCheck || checkFields ? verifySpec(query, all, positive) : null;
+    // A root is matched by the engine also inside acronyms (נפ"ל = נפל): check the lines here.
+    const hasRoot = positive.some(function (c) {
+      return c.words.some(function (w) { return w.kind === 'root'; });
+    });
+    const excluding = positive.some(function (c) { return excludesOf(c).length > 0; });
+    if (excluding) warn(warnings, 'root-excluded', 'שורש: שורות שבהן המילה היא רק צורה שהוסרה ב"צורות שנמצאו" לא מוצגות.');
+    // A Tanakh root: a word written like one of its forms but of another entry in this verse
+    // (ענה = answer / afflict) is dropped, by the word-by-word text of the Tanakh database.
+    const tanakhCheck = positive.some(function (c) { return tanakhRootsOf(c).length > 0; });
+    if (tanakhCheck) warn(warnings, 'root-homographs', 'שורש בתנ"ך: מילה שנכתבת כמו צורה של השורש אבל שייכת בפסוק הזה לערך אחר (למשל ענה = השיב / עינה) לא נספרת – לפי השיוך של כל מילה בפסוק במאגר.');
+    const rootCheck = (hasRoot && !query.includeAcronyms) || excluding || tanakhCheck;
+    result.verify = pairCheck || checkFields || rootCheck ? verifySpec(query, all, positive) : null;
     return result;
   }
 
@@ -460,5 +531,5 @@
   const PER_ALT_CHECK_TEXT = 'לכל חלופה המאפיינים שלה: אוצריא מחפשת עם כל המאפיינים של הטור, והתוסף משאיר רק שורות שבהן כל חלופה מתאימה למאפיינים שלה.';
   const PAIR_CHECK_TEXT = 'בסדר כלשהו (↔): אוצריא מחפשת לפי המרחק הגדול, והתוסף בודק לכל זוג את המרחק שלו, כמו בבר-אילן.';
 
-  return { compile, compileRegexText, DEFAULT_PAGE_SIZE };
+  return { compile, compileRegexText, DEFAULT_PAGE_SIZE, shortPrefix };
 });

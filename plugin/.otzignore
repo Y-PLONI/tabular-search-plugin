@@ -1,3 +1,6 @@
 # Development leftovers that must never ship
 *.map
 *.test.js
+
+# the CC BY 4.0 notice of the root data must ship with the plugin
+!LICENSE-DATA.txt

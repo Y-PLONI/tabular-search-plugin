@@ -7,14 +7,21 @@ const { compile } = require('../plugin/js/core/compile.js');
 const PAGE = { order: 'catalogue', limit: 50, offset: 0 };
 
 test('easy search with all additions (Bar-Ilan defaults: prefix + 2 words)', () => {
-  const q = F.easyToQuery('נר חנוכה', { withAdditions: true, prefixFirst: true, distance: true });
+  const q = F.easyToQuery('נרות חנוכה', { withAdditions: true, prefixFirst: true, distance: true });
   assert.deepEqual(compile(q, {}).params, {
-    query: 'נר חנוכה',
+    query: 'נרות חנוכה',
     mode: 'advanced',
-    wordOptions: { 'נר_0': { 'קידומות דקדוקיות': true } },
+    wordOptions: { 'נרות_0': { 'קידומות דקדוקיות': true } },
     customSpacing: { '0-1': '2' },
     ...PAGE,
   });
+});
+
+test('a two-letter word takes grammatical prefixes through the regex route', () => {
+  const q = F.easyToQuery('נר חנוכה', { withAdditions: true, prefixFirst: true, distance: true });
+  const r = compile(q, {});
+  assert.equal(r.route, 'regex');
+  assert.match(r.params.query, /\[ומכבשלהד\]/);
 });
 
 test('easy search without additions is a plain adjacent phrase', () => {

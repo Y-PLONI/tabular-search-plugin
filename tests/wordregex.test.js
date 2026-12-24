@@ -7,11 +7,12 @@ function matcher(word, options) {
   return new RegExp('^(?:' + W.wordPattern(word, options) + ')$');
 }
 
-test('grammatical prefixes follow the engine: ו/מ/דא/כש/כ/ב/ש/ל/ה/ד, at most three, no short roots', () => {
+test('grammatical prefixes follow the engine: ו/מ/דא/כש/כ/ב/ש/ל/ה/ד, at most three', () => {
   const re = matcher('שבת', ['קידומות דקדוקיות']);
   for (const w of ['שבת', 'ושבת', 'ובשבת', 'וכשהשבת', 'דאשבת']) assert.ok(re.test(w), w);
   for (const w of ['אשבת', 'שבתות', 'בית']) assert.ok(!re.test(w), w);
-  assert.equal(W.wordPattern('לא', ['קידומות דקדוקיות']), 'לא', 'a two-letter root takes no grammatical prefix');
+  const no = matcher('לא', ['קידומות דקדוקיות']);
+  assert.ok(no.test('לא') && no.test('ולא'), 'a two-letter word takes grammatical prefixes too');
 });
 
 test('grammatical suffixes: final letters open, final ה becomes ת/ות', () => {

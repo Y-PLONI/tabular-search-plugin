@@ -51,7 +51,7 @@
       name: 'שורש',
       options: ['קידומות דקדוקיות', 'סיומות דקדוקיות', 'כתיב מלא/חסר'],
       status: 'approx',
-      note: 'לאוצריא אין ניתוח שורשים. במקומו: קידומות וסיומות דקדוקיות וכתיב מלא/חסר. לנטיות רחוקות – משפחת מילים.',
+      note: 'שורש של 3 אותיות: התוסף מחפש תבנית שורש (שורשי משנה לפי הגזרה), עם ח – גם בכתיב חסר. במילה שאינה 3 אותיות: קידומות וסיומות דקדוקיות וכתיב מלא/חסר.',
     },
     'ה': {
       name: 'משפחה',
@@ -72,6 +72,12 @@
       note: 'אוצריא אינה יכולה להשתמש בתוצאות של חיפוש קודם כמרכיב.',
     },
     'א': { name: 'תרגום לארמית', options: ['תרגום ארמי'], status: 'exact' },
+    'ללא שמות עצם': {
+      name: 'בלי שמות עצם',
+      options: [],
+      status: 'special',
+      note: 'בשורש: מחפש רק צורות פועל (עבר, עתיד, ציווי), בלי בינוני, פעול, שם פועל ושמות עצם של השורש. מצמצם את החיפוש.',
+    },
   };
 
   /** Bar-Ilan layout of "מאפייני המרכיב לחיפוש", rows read right-to-left. */
@@ -132,6 +138,8 @@
     return JSON.parse(JSON.stringify(query));
   }
 
+  const FINAL_LETTERS = { 'כ': 'ך', 'מ': 'ם', 'נ': 'ן', 'פ': 'ף', 'צ': 'ץ' };
+
   /** Same Hebrew normalisation the engine applies before splitting words. */
   function normalizeWord(text) {
     let word = String(text == null ? '' : text).trim();
@@ -139,6 +147,19 @@
     word = word.replace(/''/g, '"');
     word = word.replace(/^"+|"+$/g, '');
     return word;
+  }
+
+  /**
+   * The word as it is searched: כ מ נ פ צ typed at its end is the final letter
+   * (קנקנ -> קנקן). Not for a part of a word, a pattern (the end is open) or a
+   * word with gershayim (an acronym, a number).
+   */
+  function searchWord(text, flags) {
+    const word = normalizeWord(text);
+    if (word.length < 2 || (flags || []).indexOf('חלק ממילה') !== -1 || /[?*~@()\/"']/.test(word)) return word;
+    return word.replace(/([א-ת][\u0591-\u05C7]*)([כמנפצ])([\u0591-\u05C7]*)$/, function (all, before, letter, marks) {
+      return before + FINAL_LETTERS[letter] + marks;
+    });
   }
 
   const PATTERN_CHARS = /[?*~@()/]/;
@@ -155,6 +176,19 @@
     if (/[\s־-]/.test(word)) return 'invalid';
     if (PATTERN_CHARS.test(word)) return 'pattern';
     return WORD_RE.test(word) ? 'word' : 'invalid';
+  }
+
+  /** A 3-letter word marked ש is searched as a real root (js/core/roots.js). */
+  function isRootText(text) {
+    const word = normalizeWord(text).replace(/[֑-ׇ"']/g, '');
+    return /^[א-ת]{3}$/.test(word);
+  }
+
+  /** classifyText, plus 'root' for a 3-letter word with the ש flag. */
+  function wordKind(text, flags) {
+    const kind = classifyText(text);
+    if (kind === 'word' && flags && flags.indexOf('ש') !== -1 && isRootText(text)) return 'root';
+    return kind;
   }
 
   function isFieldFilled(field) {
@@ -209,8 +243,48 @@
     return field;
   }
 
+  /**
+   * Choosing one cancels the others: only one kind of prefixes; all suffixes /
+   * grammatical ones. תבנית ארמית ('סיומות ארמיות') goes with either of them.
+   */
+  const EXCLUSIVE = {
+    'ק': ['ד', 'קידומות ארמיות'],
+    'ד': ['ק', 'קידומות ארמיות'],
+    'קידומות ארמיות': ['ק', 'ד'],
+    'מ': ['ס'],
+    'ס': ['מ'],
+  };
+
+  /** Adds or removes `flag` on all the fields: removes only when all have it. */
+  function applyFlag(fields, flag) {
+    if (flag === '') {
+      fields.forEach(function (f) { f.flags = []; });
+      return;
+    }
+    const allHave = fields.every(function (f) { return f.flags.indexOf(flag) !== -1; });
+    fields.forEach(function (f) {
+      const has = f.flags.indexOf(flag) !== -1;
+      if (allHave ? has : !has) toggleFlag(f, flag);
+      if (allHave) return;
+      (EXCLUSIVE[flag] || []).forEach(function (other) {
+        if (f.flags.indexOf(other) !== -1) toggleFlag(f, other);
+      });
+    });
+  }
+
+  /** Prefixes and suffixes (grammatical and general): the pattern of a 3-letter
+   *  root has its own, so on such a word they change nothing. */
+  const ROOT_NO_EFFECT = ['ק', 'ס', 'ד', 'מ'];
+  function isRootField(field) { return !!field && field.flags.indexOf('ש') !== -1 && isRootText(field.text); }
+  function dropRootAffixes(field) {
+    if (!isRootField(field)) return;
+    field.flags = field.flags.filter(function (f) { return ROOT_NO_EFFECT.indexOf(f) === -1; });
+  }
+
   function flagLabel(flag) {
     if (FLAGS[flag]) return FLAGS[flag].name;
+    // Otzaria calls it "סיומות ארמיות"; it only swaps the last letter (ה/א, ם/ן).
+    if (flag === 'סיומות ארמיות') return 'תבנית ארמית';
     return flag;
   }
 
@@ -324,13 +398,20 @@
     createEmptyQuery,
     cloneQuery,
     normalizeWord,
+    searchWord,
+    ROOT_NO_EFFECT,
+    isRootField,
+    dropRootAffixes,
     classifyText,
+    wordKind,
+    isRootText,
     isFieldFilled,
     filledColumnIndexes,
     isEmptyQuery,
     gapBetween,
     columnFlags,
     toggleFlag,
+    applyFlag,
     flagLabel,
     upgradeQuery,
     fitToTable,

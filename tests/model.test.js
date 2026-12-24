@@ -47,7 +47,9 @@ test('upgradeQuery repairs foreign or partial state', () => {
 
 test('flag grid lists every Bar-Ilan letter exactly once', () => {
   const letters = M.FLAG_GRID.flat().filter((x) => x);
-  assert.deepEqual(letters.slice().sort(), Object.keys(M.FLAGS).sort());
+  // "בלי שמות עצם" is an option of שורש, not a letter of the grid.
+  const flags = Object.keys(M.FLAGS).filter((f) => f !== 'ללא שמות עצם');
+  assert.deepEqual(letters.slice().sort(), flags.sort());
 });
 
 test('nextCell follows Bar-Ilan order: row by row, stops at the ends', () => {

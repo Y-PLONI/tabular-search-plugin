@@ -201,12 +201,11 @@ test('family flag expands the family into alternatives', () => {
   assert.equal(compile(table([[['לא_קיים', 'ה']]]), {}).ok, false);
 });
 
-test('ערך / שורש are approximated by grammatical prefixes, suffixes and spelling', () => {
+test('שורש searches the conjugated forms of the root as a regular expression', () => {
   const r = compile(table([[['שמר', 'ש']]]), {});
-  assert.deepEqual(r.params.options, {
-    'קידומות דקדוקיות': true, 'סיומות דקדוקיות': true, 'כתיב מלא/חסר': true,
-  });
-  assert.ok(r.warnings.some((w) => w.code === 'flag-ש'));
+  assert.equal(r.route, 'regex');
+  assert.equal(r.syntax, '%שמר');
+  assert.ok(r.warnings.some((w) => w.code === 'root-שמר'));
 });
 
 test('include acronyms adds ראשי תיבות to every column', () => {
@@ -240,7 +239,9 @@ test('regex route: letter alternatives, ↔ for two columns, ignored flags', () 
   const q = table([[['*(ט/ת)(א/ע/י/@)ל(ע/י/@)פ(א/ו)ן*']]]);
   assert.equal(compile(q, {}).tab.query, '/[א-ת]*(?:ט|ת)(?:א|ע|י|)ל(?:ע|י|)פ(?:א|ו)ן[א-ת]*/');
   const two = compile(table([[['נר', 'ח']], [['שב?']]], { gaps: [{ max: 3, dir: 'both' }] }), {});
-  assert.equal(two.tab.query, '/(?:נר(?:\\s+\\S+){0,2}\\s+שב[א-ת]|שב[א-ת](?:\\s+\\S+){0,2}\\s+נר)/');
+  const sep = '[^\\sא-ת]*\\s[^\\sא-ת]*';
+  const gap = sep + '(?:\\S+' + sep + '){0,2}';
+  assert.equal(two.tab.query, '/(?:נר' + gap + 'שב[א-ת]|שב[א-ת]' + gap + 'נר)/');
   // ח is reproduced in the regex; תרגום ארמי needs Otzaria's dictionary and is reported.
   assert.ok(!two.warnings.some((w) => w.code === 'regex-flags'));
   const aramaic = compile(table([[['נר', 'א']], [['שב?']]]), {});

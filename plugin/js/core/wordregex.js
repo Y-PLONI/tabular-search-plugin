@@ -37,6 +37,8 @@
   const VERB_SUFFIX_ALTS = ['תי', 'ת', 'תם', 'תן'];
   const HE_STEM_ALTS = ['ות', 'ת'];
   const MIN_GRAM_ROOT_LETTERS = 3;
+  // The engine adds no prefixes to a word of two letters; the plugin does (its own pattern).
+  const MIN_GRAM_PREFIX_LETTERS = 2;
   const MAX_SPELLING_BRANCHES = 32;
   const MAX_GRAMMATICAL_SPELLING_BRANCHES = 16;
   const AFFIX_LETTER = '[א-תװ-ײ"\']';
@@ -131,7 +133,7 @@
       if (f.suffix) trailWindow = userSuffixWindow(letters);
     }
     if (f.aramaicPrefix) leads.push(prefixGroup(ARAMAIC_PREFIX_ALTS_A));
-    else if (f.gramPrefix && (abbreviation || letters >= MIN_GRAM_ROOT_LETTERS)) leads.push(prefixGroup(GRAM_PREFIX_ALTS_A));
+    else if (f.gramPrefix && (abbreviation || letters >= MIN_GRAM_PREFIX_LETTERS)) leads.push(prefixGroup(GRAM_PREFIX_ALTS_A));
     const lead = alternation(leads);
     const arms = [];
     suffixSides(root, letters, trailWindow, gramSuffix).forEach(function (side) {

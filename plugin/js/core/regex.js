@@ -14,11 +14,12 @@
   const isNode = typeof module === 'object' && module.exports;
   const api = factory(
     isNode ? require('./model.js') : root.BIModel,
-    isNode ? require('./wordregex.js') : root.BIWordRegex
+    isNode ? require('./wordregex.js') : root.BIWordRegex,
+    isNode ? require('./roots.js') : root.BIRoots
   );
   if (isNode) module.exports = api;
   else root.BIRegex = api;
-})(typeof self !== 'undefined' ? self : this, function (M, W) {
+})(typeof self !== 'undefined' ? self : this, function (M, W, Roots) {
   'use strict';
 
   const LETTER = '[א-ת]';
@@ -27,6 +28,8 @@
   const MAX_PATTERN = 300;
   // Flags a wildcard word supports; plain words support every option of wordregex.js.
   const REGEX_FLAGS = ['ק', 'ס', 'ד', 'מ'];
+  // Flags a root uses (ח = also כתיב חסר); prefixes and suffixes are built into the root pattern.
+  const ROOT_FLAGS = ['ש', 'ח', 'ק', 'ס', 'ד', 'מ', 'קידומות ארמיות', 'סיומות ארמיות', 'ללא שמות עצם'];
 
   function escapeChar(ch) {
     return /[.^$|+\[\]{}\\]/.test(ch) ? '\\' + ch : ch;
@@ -90,28 +93,44 @@
     if (word.kind === 'pattern') {
       return word.flags.filter(function (f) { return REGEX_FLAGS.indexOf(f) === -1; });
     }
+    if (word.kind === 'root') {
+      return word.flags.filter(function (f) { return ROOT_FLAGS.indexOf(f) === -1; });
+    }
     return word.flags.filter(function (f) { return W.unsupportedOptions(optionsOf([f])).length > 0; });
   }
 
   /** Regex for one alternative, with its own options. */
-  function wordFragment(word) {
+  /** exact = for the check of the found lines (a Tanakh root: its exact forms). */
+  function wordFragment(word, exact) {
     if (word.kind === 'pattern') return applyWildcardFlags(wordToRegex(word.text), word.flags);
-    return W.wordPattern(M.normalizeWord(word.text), optionsOf(word.flags).filter(function (o) {
+    if (word.kind === 'root') {
+      const opts = Roots.optsOf(word.flags);
+      return exact === true ? Roots.exactPattern(word.text, opts) : Roots.rootPattern(word.text, opts);
+    }
+    return W.wordPattern(M.searchWord(word.text, word.flags), optionsOf(word.flags).filter(function (o) {
       return W.SUPPORTED.indexOf(o) !== -1;
     }));
   }
 
   /** A column = one or more alternatives, each with its own options. */
   function columnToRegex(words) {
-    const parts = words.map(wordFragment);
+    const parts = words.map(function (w) { return wordFragment(w); });
     const unique = parts.filter(function (p, i) { return parts.indexOf(p) === i; });
     return unique.length === 1 ? unique[0] : '(?:' + unique.join('|') + ')';
   }
 
-  function between(n) {
+  // A pattern with a distance is matched by the engine against the text of the line,
+  // punctuation included: between two words there may be a comma, a colon, a dash.
+  // Not \W: with Hebrew it is a very large class, and a copy of it for every word
+  // of the distance made the compiled pattern about ten times bigger (the engine
+  // then found nothing from a distance of 6 words with a root).
+  const SEPARATOR = '[^\\sא-ת]*\\s[^\\sא-ת]*';
+
+  /** loose = the pattern is matched against the line (some pair has a distance). */
+  function between(n, loose) {
     // n = Bar-Ilan position distance; n-1 words may stand in between.
-    if (n <= 1) return ' ';
-    return '(?:\\s+\\S+){0,' + (n - 1) + '}\\s+';
+    if (n <= 1) return loose ? SEPARATOR : ' ';
+    return SEPARATOR + '(?:\\S+' + SEPARATOR + '){0,' + (n - 1) + '}';
   }
 
   function permutations(items) {
@@ -139,17 +158,18 @@
     let joiners;
     let anyOrder = false;
     if (kind === 'paragraph' || kind === 'document') {
-      joiners = parts.slice(1).map(function () { return '\\s(?:.*\\s)?'; });
+      joiners = parts.slice(1).map(function () { return '[^\\sא-ת]*\\s(?:.*\\s)?[^\\sא-ת]*'; });
       anyOrder = true;
       if (kind === 'document') {
-        warnings.push({ code: 'regex-document', text: '≈ "בתוך מסמך" בחיפוש כביטוי רגולרי מחפש בתוך אותה פסקה.' });
+        warnings.push({ code: 'regex-document', text: '≈ "באותה כותרת" בחיפוש כביטוי רגולרי מחפש בתוך אותה פסקה.' });
       }
     } else if (kind === 'range' || kind === 'sentence') {
       const n = kind === 'range' ? proximity.n : M.SENTENCE_WINDOW;
-      joiners = parts.slice(1).map(function () { return between(n); });
+      joiners = parts.slice(1).map(function () { return between(n, true); });
       anyOrder = true;
     } else {
-      joiners = gaps.map(function (g) { return between(g.n); });
+      const loose = gaps.some(function (g) { return g.n > 1; });
+      joiners = gaps.map(function (g) { return between(g.n, loose); });
       anyOrder = gaps.some(function (g) { return g.dir === 'both' && g.n > 1; });
     }
 

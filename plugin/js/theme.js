@@ -50,5 +50,23 @@
     document.documentElement.classList.toggle('compact', !!density.compact);
   }
 
-  root.BITheme = { applyTheme };
+  /**
+   * Otzaria (desktop) moves to the neighbouring tab on a sideways touch or
+   * touchpad movement over a plugin, unless the page says that the element under
+   * the pointer scrolls sideways itself. On the buttons a tap that slid a little
+   * changed the tab, so they are reported as such.
+   */
+  function guardTabSwipe() {
+    const host = root.__otzariaScrollsXAt;
+    if (host && host.__bi) return;
+    const guarded = function (x, y) {
+      const el = document.elementFromPoint(x, y);
+      if (el && el.closest && el.closest('button, select, .topbar, .actions, .dialog-scrim, .at-list, .popover')) return true;
+      return host ? host(x, y) : false;
+    };
+    guarded.__bi = true;
+    root.__otzariaScrollsXAt = guarded;
+  }
+
+  root.BITheme = { applyTheme, guardTabSwipe };
 })(window);

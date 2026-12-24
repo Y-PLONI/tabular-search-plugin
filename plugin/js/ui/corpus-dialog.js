@@ -48,14 +48,28 @@
     return ancestor === '/' || path === ancestor || path.indexOf(ancestor + '/') === 0;
   }
 
-  function openCorpus(app) {
-    const scope = normalizeScope(JSON.parse(JSON.stringify(app.state.scope)));
+  /** `pick` (optional): choose a scope for something else than the search itself: { title, scope, accept(scope), reset() }. */
+  function openCorpus(app, pick) {
+    const scope = normalizeScope(JSON.parse(JSON.stringify(pick ? pick.scope : app.state.scope)));
     const treeBox = h('div', { class: 'tree', role: 'tree', 'aria-label': 'עץ מקורות' });
     const filter = h('input', { class: 'input', type: 'text', placeholder: 'סינון לפי שם', 'aria-label': 'סינון העץ' });
     const summary = h('div', { class: 'corpus-summary muted' });
     const eraBox = h('div', { class: 'extras' });
     const expanded = {};
     let tree = null;
+    const SB = root.BISourceBooks;
+    // Choosing a category: 'all' = with its commentators, 'sources' = the source books only.
+    let categoryMode = (Store.data.prefs && Store.data.prefs.categoryMode) === 'sources' ? 'sources' : 'all';
+    const sourceCache = {};
+    function sourcesOf(node) {
+      if (!sourceCache[node.path]) sourceCache[node.path] = SB.sourceBooks(node);
+      return sourceCache[node.path];
+    }
+    /** true when exactly the source books of the category are chosen (as "ספר המקור בלבד" chooses them). */
+    function sourcesChosen(node) {
+      const list = sourcesOf(node);
+      return list.length > 0 && list.every(bookSelectedDirect);
+    }
 
     // ── selection logic ──
     function bookKey(book) { return L.bookKey(book); }
@@ -72,6 +86,7 @@
     }
     function categoryState(node) {
       if (selectedAncestor(node.path)) return 'on';
+      if (categoryMode === 'sources' && sourcesChosen(node)) return 'on';
       const partial = scope.categories.some(function (p) { return isUnder(p, node.path); }) ||
         scope.books.some(function (b) {
           const cat = L.categoryOf(b);
@@ -111,7 +126,12 @@
       });
     }
     function slimBook(book) {
-      return { id: book.id != null ? book.id : undefined, bookId: book.bookId, type: book.type || 'text', title: book.title || book.bookId };
+      const slim = { id: book.id != null ? book.id : undefined, bookId: book.bookId, type: book.type || 'text', title: book.title || book.bookId };
+      if (book.path != null) slim.path = book.path;
+      // the category is part of the identity when ids are shared (ספרים אישיים)
+      const cat = book.cat != null ? book.cat : book.categoryPath;
+      if (cat != null) slim.cat = cat;
+      return slim;
     }
 
     function toggleCategory(node) {
@@ -121,12 +141,20 @@
       } else if (ancestor) {
         explode(ancestor, { path: node.path });
       } else {
+        const wasSources = categoryMode === 'sources' && sourcesChosen(node);
         scope.categories = scope.categories.filter(function (p) { return !isUnder(p, node.path); });
         scope.books = scope.books.filter(function (b) {
           const cat = L.categoryOf(b);
           return !(cat && isUnder(cat, node.path));
         });
-        scope.categories.push(node.path);
+        if (wasSources) {
+          // a second click clears the category
+        } else if (categoryMode === 'sources' && sourcesOf(node).length) {
+          // "ספר המקור בלבד": the books of the category without its commentators.
+          sourcesOf(node).forEach(function (book) { scope.books.push(slimBook(book)); });
+        } else {
+          scope.categories.push(node.path);
+        }
       }
       render();
     }
@@ -154,7 +182,7 @@
 
     function categoryRow(node, depth) {
       const state = categoryState(node);
-      const hasChildren = (node.categories && node.categories.length) || (node.books && node.books.length);
+      const hasChildren = (node.categories && node.categories.length) || L.visibleBooks(node).length;
       const open = !!expanded[node.path];
       const row = h('div', { class: 'tree-row', role: 'treeitem', 'aria-expanded': hasChildren ? String(open) : null, style: '--depth:' + depth },
         hasChildren
@@ -168,7 +196,7 @@
       frag.appendChild(row);
       if (open) {
         (node.categories || []).forEach(function (child) { frag.appendChild(categoryRow(child, depth + 1)); });
-        (node.books || []).forEach(function (book) { frag.appendChild(bookRow(book, node.path, depth + 1)); });
+        L.visibleBooks(node).forEach(function (book) { frag.appendChild(bookRow(book, node.path, depth + 1)); });
       }
       return frag;
     }
@@ -179,9 +207,23 @@
         h('span', { class: 'tree-toggle-space' }),
         h('label', { class: 'checkbox tree-label book ' + state },
           checkbox(state, book.title, function () { toggleBook(book, parentPath); }),
-          D.icon('open'),
+          D.icon(L.isPdfBook(book) ? 'pdf' : 'open'),
           h('span', null, book.title),
           showPath ? h('span', { class: 'muted small' }, ' · ' + L.pathLabel(parentPath)) : null));
+    }
+
+    /** "בחר הכל" at the top of the list, like Excel's filter: a click selects the whole library; a click when all is selected clears it. */
+    function selectAllRow() {
+      const state = scope.all ? 'on' : (scope.categories.length || scope.books.length) ? 'partial' : 'off';
+      return h('div', { class: 'tree-row select-all-row', role: 'treeitem' },
+        h('span', { class: 'tree-toggle-space' }),
+        h('label', { class: 'checkbox tree-label ' + state },
+          checkbox(state, 'בחר הכל', function () {
+            scope.all = !scope.all;
+            scope.categories = []; scope.books = [];
+            render();
+          }),
+          h('span', null, 'בחר הכל')));
     }
 
     function renderTree() {
@@ -199,15 +241,16 @@
             if (c.title.indexOf(needle) !== -1 && shown++ < 300) treeBox.appendChild(categoryRow(c, 0));
             walk(c);
           });
-          (node.books || []).forEach(function (b) {
+          L.visibleBooks(node).forEach(function (b) {
             if (b.title.indexOf(needle) !== -1 && shown++ < 300) treeBox.appendChild(bookRow(b, node.path, 0, true));
           });
         })(tree);
         if (!shown) treeBox.appendChild(h('p', { class: 'muted empty' }, 'לא נמצא.'));
         return;
       }
+      treeBox.appendChild(selectAllRow());
       (tree.categories || []).forEach(function (c) { treeBox.appendChild(categoryRow(c, 0)); });
-      (tree.books || []).forEach(function (b) { treeBox.appendChild(bookRow(b, tree.path || '/', 0)); });
+      L.visibleBooks(tree).forEach(function (b) { treeBox.appendChild(bookRow(b, tree.path || '/', 0)); });
     }
 
     function renderEras() {
@@ -216,10 +259,54 @@
       });
     }
 
+    /**
+     * " (תנ"ך: 24 ספרים; בית שני: כולה)": where the choice lies, by top category,
+     * so a leftover choice in another part of the library is seen.
+     */
+    function breakdown() {
+      if (scope.all || !tree) return '';
+      const order = [];
+      const byTop = {};
+      function add(top, what) {
+        if (!top) top = '(לא ידוע)';
+        if (!byTop[top]) { byTop[top] = { whole: false, cats: 0, books: 0 }; order.push(top); }
+        byTop[top][what]++;
+      }
+      scope.categories.forEach(function (p) {
+        const top = L.topCategory(p);
+        if (top === p) { add(top, 'cats'); byTop[top].whole = true; } else add(top, 'cats');
+      });
+      scope.books.forEach(function (b) { add(L.topCategory(L.categoryOf(b) || b.path), 'books'); });
+      if (order.length < 2 && !(order.length === 1 && scope.categories.length + scope.books.length > 1)) return '';
+      return ' (' + order.map(function (top) {
+        const x = byTop[top];
+        const parts = [];
+        if (x.whole) parts.push('כולה');
+        else if (x.cats) parts.push(x.cats + (x.cats === 1 ? ' קטגוריה' : ' קטגוריות'));
+        if (x.books) parts.push(x.books + (x.books === 1 ? ' ספר' : ' ספרים'));
+        return L.pathLabel(top) + ': ' + parts.join(' + ');
+      }).join('; ') + ')';
+    }
+
+    /** The scroll positions of the tree and of the boxes around it (the tree is rebuilt on every change). */
+    function saveScroll() {
+      const saved = [];
+      for (let el = treeBox; el && el !== document.documentElement; el = el.parentElement) {
+        if (el.scrollTop) saved.push([el, el.scrollTop]);
+      }
+      return saved;
+    }
+    function restoreScroll(saved) {
+      saved.forEach(function (pair) { pair[0].scrollTop = pair[1]; });
+    }
+
     function render() {
+      // Expanding or ticking a category rebuilds the tree; without this the view jumps to the top.
+      const scroll = saveScroll();
       renderTree();
+      restoreScroll(scroll);
       renderEras();
-      summary.textContent = 'נבחר: ' + describeScope(scope);
+      summary.textContent = 'נבחר: ' + describeScope(scope) + breakdown();
     }
 
     // ── כתיבת מקורות ──
@@ -242,10 +329,11 @@
         findList.appendChild(h('p', { class: 'muted empty' }, 'לא נמצאו ספרים.'));
         return;
       }
+      books = books.filter(function (b) { return L.showsPdf() || !L.isPdfBook(b); });
       books.forEach(function (book) {
         const added = bookSelectedDirect(book);
         findList.appendChild(h('div', { class: 'tree-row' },
-          h('span', { class: 'tree-label book' }, D.icon('open'), h('span', null, book.title),
+          h('span', { class: 'tree-label book' }, D.icon(L.isPdfBook(book) ? 'pdf' : 'open'), h('span', null, book.title),
             book.categoryPath ? h('span', { class: 'muted small' }, ' · ' + L.pathLabel(book.categoryPath)) : null),
           h('span', { class: 'spacer' }),
           D.button(added ? 'נוסף' : 'הוסף', {
@@ -260,9 +348,28 @@
           })));
       });
     }
-    findInput.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') { event.preventDefault(); find(); }
-    });
+    /** "אישור": false (and the window stays) when nothing is chosen. */
+    function accept(close) {
+      if (!scope.all && !scope.categories.length && !scope.books.length) {
+        Host.notifyError('לא נבחרו מאגרים. בחרו לפחות קטגוריה או ספר, או "בחר הכל" בראש הרשימה.');
+        return;
+      }
+      if (pick) pick.accept(scope); else app.setScope(scope);
+      close();
+    }
+    // Enter in a text box = "אישור". In "כתיבת מקורות" the first Enter of a new
+    // name still searches for it.
+    let searched = '';
+    function enterAccepts(event) {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      event.stopPropagation();
+      const q = findInput.value.trim();
+      if (event.target === findInput && q && q !== searched) { searched = q; find(); return; }
+      accept(dlg.close);
+    }
+    findInput.addEventListener('keydown', enterAccepts);
+    filter.addEventListener('keydown', enterAccepts);
 
     const treePanel = h('div', { class: 'corpus-panel' }, filter, treeBox);
     const findPanel = h('div', { class: 'corpus-panel', hidden: true },
@@ -288,7 +395,9 @@
           D.iconButton('close', 'הסרה', function () { scope.categories = scope.categories.filter(function (x) { return x !== p; }); render(); dlg2.close(); showSelected(); }, 'tiny')));
       });
       scope.books.forEach(function (b) {
-        rows.push(h('div', { class: 'tree-row' }, D.icon('open'), h('span', null, b.title || b.bookId), h('span', { class: 'spacer' }),
+        const where = L.categoryOf(b) || b.path;
+        rows.push(h('div', { class: 'tree-row' }, D.icon(L.isPdfBook(b) ? 'pdf' : 'open'), h('span', null, b.title || b.bookId),
+          where ? h('span', { class: 'muted small' }, ' · ' + L.pathLabel(where)) : null, h('span', { class: 'spacer' }),
           D.iconButton('close', 'הסרה', function () { toggleBook(b, '\u0000'); dlg2.close(); showSelected(); }, 'tiny')));
       });
       if (!rows.length) rows.push(h('p', { class: 'muted' }, 'לא נבחרו מאגרים.'));
@@ -347,23 +456,49 @@
       fill();
     }
 
+    /** Replaces every chosen category by its source books (when it has any). */
+    function convertToSources() {
+      if (scope.all) return;
+      const keep = [];
+      scope.categories.forEach(function (path) {
+        const node = L.nodeAt(path);
+        const list = node ? sourcesOf(node) : [];
+        if (!list.length) { keep.push(path); return; }
+        list.forEach(function (book) { if (!bookSelectedDirect(book)) scope.books.push(slimBook(book)); });
+      });
+      scope.categories = keep;
+    }
+
+    function modeRadio(value, label, hint) {
+      const input = h('input', { type: 'radio', name: 'bi-category-mode', value });
+      input.checked = categoryMode === value;
+      input.addEventListener('change', function () {
+        if (!input.checked) return;
+        categoryMode = value;
+        Store.setPrefs({ categoryMode: value });
+        // Switching to "ספר המקור בלבד" applies to categories already chosen too:
+        // a whole category (with its commentators) becomes its source books.
+        if (value === 'sources') convertToSources();
+        render();
+      });
+      return h('label', { class: 'radio', title: hint }, input, h('span', null, label));
+    }
+    const modeBox = h('div', { class: 'category-mode', role: 'radiogroup', 'aria-label': 'בבחירת קטגוריה' },
+      modeRadio('all', 'עם הפרשנים', 'בחירת קטגוריה בוחרת את כל מה שבתוכה, כולל המפרשים'),
+      modeRadio('sources', 'ספר המקור בלבד', 'בחירת קטגוריה בוחרת רק את ספרי המקור שבה, בלי המפרשים והתרגומים (למשל בתנ"ך: רק התנ"ך עצמו)'));
+
     const side = h('div', { class: 'corpus-side' },
       D.button('רשימת המאגרים שנבחרו', { onclick: showSelected }),
       D.button('קבוצות מאגרים', { onclick: openGroups }),
+      h('span', { class: 'field-caption' }, 'בבחירת קטגוריה'),
+      modeBox,
       h('span', { class: 'field-caption' }, 'תקופות'),
-      eraBox,
-      h('span', { class: 'spacer-v' }),
-      D.button('התחל שוב', { title: 'ביטול כל הבחירה', onclick: function () {
-        scope.all = false; scope.categories = []; scope.books = []; scope.eras = []; render();
-      } }),
-      D.button('בחר הכל', { onclick: function () {
-        scope.all = true; scope.categories = []; scope.books = []; render();
-      } }),
-      D.button('קטלוג', { title: 'חיפוש ספר לפי שם', onclick: function () { showTab(false); } }));
+      eraBox);
 
     const dlg = Dlg.openDialog({
-      title: 'ניהול המאגרים',
+      title: pick ? pick.title : 'ניהול המאגרים',
       size: 'lg',
+      className: 'corpus-dialog',
       initialFocus: filter,
       body: h('div', { class: 'corpus' },
         h('div', { class: 'corpus-main' },
@@ -373,16 +508,19 @@
           summary),
         side),
       actions: [
+        pick ? { label: 'כמו בחיפוש', title: 'ביטול הבחירה המיוחדת: הבדיקה תהיה במאגרים של החיפוש', onclick: function (close) { pick.reset(); close(); } } : null,
         'spacer',
         { label: 'ביטול' },
-        { label: 'אישור', variant: 'filled', onclick: function (close) {
+        // Opened from the results: the same query again in the chosen corpora.
+        !pick && app.state.view === 'results' && app.results ? { label: 'עדכן חיפוש', icon: 'search', onclick: function (close) {
           if (!scope.all && !scope.categories.length && !scope.books.length) {
-            Host.notifyError('לא נבחרו מאגרים. בחרו לפחות קטגוריה או ספר, או "בחר הכל".');
+            Host.notifyError('לא נבחרו מאגרים. בחרו לפחות קטגוריה או ספר, או "בחר הכל" בראש הרשימה.');
             return;
           }
-          app.setScope(scope);
+          app.updateSearchScope(scope);
           close();
-        } },
+        } } : null,
+        { label: 'אישור', variant: 'filled', onclick: accept },
       ],
     });
 

@@ -137,49 +137,20 @@ button, input, select { font: inherit; color: inherit; }
 /* One scroll container spans the whole width, so its scrollbar sits at the window edge. */
 .frame-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 
-/* Bar-Ilan frame: mode rail (right) | form | action column (left), as one centred block
-   that does not grow with the window. */
+/* Form | action column, as one centred block. */
 .frame {
   display: grid;
-  grid-template-columns: 6.75rem minmax(0, 52rem) 12.5rem;
+  grid-template-columns: minmax(0, 62rem) 12.5rem;
   justify-content: center;
   align-items: start;
   padding-inline: var(--space-md);
 }
-.frame.no-actions { grid-template-columns: 6.75rem minmax(0, 74rem); }
+.frame.no-actions { grid-template-columns: minmax(0, 78rem); }
 .frame.no-actions .actions { display: none; }
 
 .center { min-width: 0; padding: var(--space-md); }
 .form-host { max-width: none; }
 .frame.results-mode .form-host { max-width: 74rem; }
-
-/* ── mode rail ─────────────────────────────────────────── */
-.rail {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md) var(--space-sm);
-}
-.rail-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2em;
-  padding: 0.55em 0.25em;
-  border: none;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-on-surface-variant);
-  cursor: pointer;
-  text-align: center;
-}
-.rail-btn .icon { width: 1.6em; height: 1.6em; }
-.rail-label { font-size: 0.8em; font-weight: 600; line-height: 1.2; }
-.rail-btn:hover { background: color-mix(in srgb, var(--color-primary) 8%, transparent); color: var(--color-on-surface); }
-.rail-btn.active { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
-.rail-divider { height: 1px; margin: var(--space-sm) var(--space-xs); background: var(--color-outline-variant); }
 
 /* ── action column ─────────────────────────────────────── */
 .actions {
@@ -286,39 +257,76 @@ button, input, select { font: inherit; color: inherit; }
 .check-col.indent { padding-inline-start: 1.6em; }
 .rule { width: 100%; border: none; border-top: 1px solid var(--color-outline-variant); margin: 0.2em 0; }
 
-/* ── מרכיבי החיפוש ─────────────────────────────────────── */
-.comp-grid { display: flex; align-items: stretch; gap: var(--space-sm); }
-.comp-head {
-  height: 1.7em;
-  font-size: 0.85em;
-  font-weight: 700;
-  color: var(--color-on-surface-variant);
-  text-align: center;
-  white-space: nowrap;
-}
-.comp-or { flex: none; width: 1.6em; }
-.comp-or-cell {
-  height: var(--cell-height);
-  margin-bottom: 0.3em;
+/* ── תיבת החיפוש ───────────────────────────────────────── */
+.sheet-scroll { overflow-x: auto; padding-bottom: 2px; }
+.sheet {
   display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 0.9em;
-  color: var(--color-on-surface-variant);
+  grid-auto-rows: max-content;
+  min-width: 100%;
+  width: max-content;
+  padding: var(--space-xs) 0 var(--space-sm);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius);
+  background: var(--color-surface-container-lowest);
 }
-.comp-col { flex: none; display: flex; flex-direction: column; }
-.comp-col.focused .comp-head { color: var(--color-primary); }
-.comp-col.negated .comp-head { color: var(--color-error); }
-.comp-field { display: flex; align-items: center; gap: 0.25em; margin-bottom: 0.3em; }
-.comp-input { flex: none; width: 7em; }
-.comp-input.main { font-weight: 600; }
-.comp-col.negated .comp-input.main { border-color: var(--color-error); }
-.comp-foot { font-size: 0.75em; text-align: center; color: var(--color-on-surface-variant); opacity: 0.8; }
-.comp-and { flex: none; width: 1.8em; display: flex; flex-direction: column; align-items: center; }
-.comp-and-rule { flex: 1; width: 1px; margin-block: 0.2em 1.6em; background: var(--color-outline-variant); }
+.main-cell { display: flex; flex-direction: column; align-items: stretch; padding: 0 var(--space-xs) var(--space-xs); min-width: 0; }
+.main-cell.divided { border-inline-start: 1px solid var(--color-outline-variant); }
+.word-cell { display: flex; flex-direction: column; flex: 1 0 9.4em; min-width: 9.4em; }
+.main-cell .word-cell { flex: none; }
+.word-input {
+  width: 100%;
+  min-width: 0;
+  height: 2.5em;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-on-surface);
+  text-align: center;
+  font-size: 1.2em;
+  outline: none;
+}
+.word-input.main { font-weight: 600; }
+.word-input::placeholder { color: var(--color-on-surface-variant); opacity: 0.45; font-weight: 400; font-size: 0.8em; }
+.word-input:focus { border-bottom-color: var(--color-primary); outline: none; }
+.word-input.invalid { color: var(--color-error); border-bottom-color: var(--color-error); }
+.word-input.pattern { border-bottom-style: dashed; border-bottom-color: var(--color-tertiary); }
+.rashi { font-family: 'Noto Rashi Hebrew', 'NotoRashiHebrew', 'Guttman Rashi', 'Rashi', serif; }
+.badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; margin-block: 3px; }
+.badges:empty { display: none; }
+.add-alt {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 0.2em;
+  margin-top: var(--space-xs);
+  padding: 0.1em 0.5em;
+  border: 1px dashed var(--color-outline-variant);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 0.78em;
+  cursor: pointer;
+}
+.add-alt:hover { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.alt-box {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-xs) var(--space-xs) 0;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-card);
+  min-width: 0;
+}
+.alt-words { display: flex; align-items: flex-start; }
+.alt-words .word-cell + .word-cell { border-inline-start: 1px solid var(--color-outline-variant); }
+.alt-tools { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.3em; padding: 0 0.2em 0.15em; font-size: 0.76em; color: var(--color-on-surface-variant); }
+.alt-btn { border: 1px solid var(--color-outline-variant); border-radius: 4px; background: transparent; padding: 0 0.35em; cursor: pointer; }
+.alt-btn:disabled { opacity: 0.4; cursor: default; }
 .comp-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
+.search-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); padding-top: var(--space-xs); }
+.fold > summary { cursor: pointer; margin: 0; }
+.fold[open] > summary { margin-bottom: var(--space-sm); }
 
-.markers { display: inline-flex; gap: 2px; width: 2.6em; flex: none; flex-wrap: nowrap; overflow: hidden; }
 .marker {
   display: inline-grid;
   place-items: center;
@@ -464,6 +472,22 @@ button, input, select { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .results-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+.results-body.has-reader { grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 0.8fr); }
+.results-reader {
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 9rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 8px;
+  padding: var(--space-sm);
+}
+.results-reader[hidden] { display: none; }
+.reader-head { display: flex; align-items: center; gap: 0.4em; padding-bottom: 0.3em; }
+.results-reader .hit-context { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.results-reader .context-lines { max-height: none; flex: 1; min-height: 12rem; }
 .results-aside {
   position: sticky;
   top: 0;
@@ -518,14 +542,52 @@ button, input, select { font: inherit; color: inherit; }
   font-family: var(--font-main);
   font-size: 1.12em;
   line-height: var(--line-height-reading);
-  max-width: 46em;
+  max-width: none;
+  width: 100%;
+  text-align: justify;
+  text-justify: inter-word;
 }
 .hit-text mark {
-  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
-  color: inherit;
+  background: transparent;
+  color: #e02020;
   font-weight: 700;
   border-radius: var(--radius);
 }
+.hit-text.with-niqqud { line-height: 1.8; }
+.hit .icon-btn[aria-pressed="true"] { color: var(--color-primary); background: var(--color-secondary-container); }
+/* The eye: the text before and after the result, in place of the result text
+   (as in KleiKodesh) - no frame, the same font, size and width as .hit-text. */
+.hit-context {
+  margin-top: 0.2em;
+  cursor: default;
+}
+.context-lines {
+  position: relative; /* line offsetTop is measured from the box (recenter) */
+  max-height: calc(var(--line-height-reading) * 6em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0;
+  font-family: var(--font-main);
+  font-size: 1.12em;
+  line-height: var(--line-height-reading);
+  max-width: none;
+  width: 100%;
+  text-align: justify;
+  text-justify: inter-word;
+  color: var(--color-on-surface-variant, inherit);
+}
+.context-line { cursor: pointer; }
+.context-line:hover { background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
+/* the result line: full ink and a line at its reading edge, found at a glance */
+.context-line.current {
+  color: var(--color-on-surface, inherit);
+  border-inline-start: 3px solid var(--color-primary);
+  padding-inline-start: 6px;
+}
+.context-line mark { background: transparent; color: #e02020; font-weight: 700; }
+.context-status:empty { display: none; }
+.context-status { padding: var(--space-xs) 0; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-smd); padding: var(--space-md) 0; }
 .empty-state { padding: var(--space-lg); text-align: center; }
 
@@ -642,11 +704,18 @@ button, input, select { font: inherit; color: inherit; }
 .niqqud-input { font-family: var(--font-main); font-size: 1.4em; height: 2em; }
 
 /* ── corpus dialog ─────────────────────────────────────── */
-.corpus { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; gap: var(--space-md); min-height: 26rem; }
+.corpus { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; gap: var(--space-md); height: 100%; min-height: 0; }
+.corpus-dialog { height: min(88vh, 40rem); }
+.corpus-dialog .dialog-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.corpus-dialog .corpus { flex: 1; }
+.corpus-dialog .corpus-main { min-height: 0; }
+.corpus-dialog .corpus-panel .tree { flex: 1; height: auto; min-height: 5rem; }
+.select-all-row { border-bottom: 1px solid var(--color-outline-variant); font-weight: 600; }
 .corpus-main { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
 .corpus-panel { display: flex; flex-direction: column; gap: var(--space-sm); flex: 1; min-height: 0; }
 .corpus-side { display: flex; flex-direction: column; gap: var(--space-sm); }
 .corpus-side .btn { width: 100%; }
+.category-mode { display: flex; flex-direction: column; gap: 0.3em; font-size: 0.9em; }
 .corpus-summary { font-size: 0.85em; }
 .tabs { display: flex; gap: var(--space-xs); border-bottom: 1px solid var(--color-outline-variant); }
 .tab {
@@ -687,19 +756,6 @@ button, input, select { font: inherit; color: inherit; }
     grid-template-columns: minmax(0, 1fr);
     padding-inline: 0;
   }
-  .rail {
-    z-index: 2;
-    flex-direction: row;
-    padding: var(--space-xs) var(--space-sm);
-    background: var(--surface-panel);
-    border-bottom: 1px solid var(--color-outline-variant);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .rail-btn { flex: 1 0 auto; padding: 0.35em 0.5em; }
-  .rail-btn .icon { width: 1.3em; height: 1.3em; }
-  .rail-label { font-size: 0.72em; white-space: nowrap; }
-  .rail-divider { display: none; }
   .center { padding: var(--space-sm); }
   .actions {
     z-index: 2;
@@ -713,18 +769,17 @@ button, input, select { font: inherit; color: inherit; }
   .actions .secondary, .actions .actions-gap { display: none; }
   .actions .primary-action { flex: 1; width: auto; }
   .actions .more-btn { display: inline-grid; }
-  .comp-grid { flex-wrap: wrap; }
-  .comp-or, .comp-and { display: none; }
-  .comp-col { flex: 1 1 40%; min-width: 9rem; }
-  .comp-input { flex: 1; width: 100%; min-width: 0; }
-  .markers { width: auto; min-width: 1.35em; }
   .flag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flag-empty { display: none; }
   .op-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .results-body { grid-template-columns: minmax(0, 1fr); }
+  .results-body, .results-body.has-reader { grid-template-columns: minmax(0, 1fr); }
+  .results-reader { position: static; max-height: none; order: 3; }
   .results-aside { position: static; max-height: 14rem; order: 2; }
   .corpus { grid-template-columns: minmax(0, 1fr); }
   .tree { height: 16rem; }
+  .corpus-dialog { height: auto; }
+  .corpus-dialog .dialog-body { overflow-y: auto; }
+  .corpus-dialog .corpus-panel .tree { flex: none; height: 16rem; }
   .card { padding: var(--space-sm) var(--space-smd); }
 }
 
@@ -734,3 +789,729 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .credits { color: var(--color-on-surface-variant); font-size: 0.88em; }
+.badges .marker { font-size: 0.95em; }
+
+/* choosing several cells */
+.select-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.select-btn { cursor: pointer; }
+.select-btn[aria-pressed="true"] { outline: 2px solid currentColor; font-weight: 700; }
+.select-btn:disabled { opacity: .45; cursor: default; }
+.word-cell.selected .word-input { background: rgba(70, 120, 230, .22); outline: 2px solid rgba(70, 120, 230, .85); border-radius: 4px; }
+
+/* distances between neighbouring words: centred under the line between them */
+.sheet .joint { justify-self: center; align-self: start; display: flex; align-items: center; gap: 4px; padding: var(--space-xs) 0; position: relative; z-index: 1; }
+.sheet .joint .input.number { width: 3.6em; }
+.sheet .joint .dir-btn { white-space: nowrap; font-size: .85em; }
+.sheet .joint.muted-joint { opacity: .5; }
+.dist-row.proximity { margin-block: var(--space-xs); }
+
+/* the search box: a frame behind the cells, the distance controls below it */
+.sheet { border: none; background: transparent; padding: 0; }
+.sheet-frame { z-index: 0; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); background: var(--color-surface-container-lowest); }
+.sheet-line { z-index: 0; justify-self: start; width: 0; margin-block: 1px; border-inline-start: 1px solid var(--color-outline-variant); }
+.sheet .main-cell, .sheet .alt-box { position: relative; z-index: 1; }
+.main-cell { padding: 2px var(--space-xs) 3px; }
+.word-input { height: 1.8em; }
+/* the properties area: always present, under a line, the same height with or without properties */
+.badges {
+  margin-block: 0; padding-block: 1px; min-height: 1.3em; box-sizing: content-box;
+  align-items: center; align-content: center;
+  border-top: 1px solid var(--color-outline-variant);
+}
+.badges:empty { display: flex; }
+.badges:empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-on-surface-variant); opacity: 0.45; font-size: 0.8em; line-height: 1;
+}
+.add-alt { margin-top: 1px; padding: 0 0.45em; font-size: 0.72em; }
+.add-alt .icon { width: 1em; height: 1em; }
+.alt-box { margin: 0 var(--space-xs) 3px; }
+.alt-words .word-cell { flex-basis: 8.4em; min-width: 8.4em; }
+.alt-words .word-input { height: 1.65em; font-size: 1.1em; }
+.alt-tools { flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 0 1px; }
+.alt-side, .alt-middle { display: inline-flex; align-items: center; min-width: 0; }
+.alt-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 9em; }
+.alt-tools .icon-btn.tiny { width: 1.6em; height: 1.6em; }
+.alt-tools .alt-arrow .icon { width: 1.15em; height: 1.15em; }
+.alt-arrow { color: var(--color-primary); }
+
+/* one distance control under each line between words */
+.sheet .joint { justify-self: start; transform: translateX(50%); gap: 1px; padding: 7px 0 1px; z-index: 2; }
+.sheet .joint::before { content: ''; position: absolute; top: 0; left: 50%; height: 6px; border-left: 1px solid var(--color-outline); }
+.sheet .joint .input.number { width: 3em; height: 1.75em; }
+.sheet .joint .dir-btn { width: 1.9em; height: 1.75em; }
+.sheet .joint .dir-btn[aria-pressed="true"] { color: var(--color-primary); }
+
+/* the row under every row of words: "+" and the distances */
+.sheet .under-cell { display: flex; justify-content: center; align-items: center; position: relative; z-index: 1; min-width: 0; min-height: 2.1em; padding: 0 var(--space-xs); }
+.sheet .alt-box { margin-bottom: 0; }
+.alt-under { display: flex; margin: 0 var(--space-xs) 2px; padding: 0 1px; position: relative; z-index: 1; min-width: 0; pointer-events: none; }
+.alt-slot { display: flex; justify-content: center; align-items: center; flex: 1 0 8.4em; min-width: 8.4em; position: relative; min-height: 2.1em; }
+.alt-under .add-alt, .alt-under .joint { pointer-events: auto; }
+.sheet .add-alt { justify-content: center; width: 2.2em; height: 1.75em; margin: 0; padding: 0; font-size: 0.82em; }
+.sheet .add-alt .icon { width: 1.1em; height: 1.1em; }
+.sheet .joint { align-self: center; padding: 0; }
+.sheet .joint::before { content: none; }
+.sheet .alt-slot .joint { position: absolute; top: 0; bottom: 0; right: 0; transform: translateX(50%); }
+.sheet .joint .input.number::placeholder { opacity: .6; }
+
+/* the search box holds the words only; under it "+" under every word, and under
+   every line the distance box, centred on the line, with the order arrow below */
+.sheet .under-cell { align-self: start; padding-top: 4px; }
+.sheet .joint { flex-direction: column; align-self: start; padding-top: 4px; gap: 1px; }
+.sheet .joint .dir-btn { width: 3em; height: 1.5em; }
+.alt-slot { align-items: flex-start; padding-top: 2px; }
+.alt-slot.with-joint { min-height: 3.9em; }
+.sheet .alt-slot .joint { bottom: auto; padding-top: 2px; }
+.sheet .alt-box { margin-top: 3px; }
+
+/* compact page: everything in one window */
+.center { padding-block: var(--space-sm); }
+.actions { gap: 6px; padding-block: var(--space-sm); }
+.actions .multiline { min-height: 2.6em; }
+.actions-gap { height: var(--space-xs); }
+.table-page { gap: 6px; }
+.table-page .card { padding: 5px var(--space-smd) 6px; }
+.table-page .card-title { margin-bottom: 3px; }
+.table-page .card-title-row .card-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sheet-bars { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--space-smd); margin-top: 4px; }
+.sheet-bars .select-bar, .sheet-bars .comp-toolbar { margin: 0; gap: 4px; }
+.sheet-bars .btn { min-height: 1.9em; padding-block: 0.15em; }
+.side-row { display: flex; align-items: stretch; gap: 6px; }
+.side-row .props-card { flex: 0 1 auto; min-width: 0; }
+.side-col { flex: 1 1 13rem; min-width: 13rem; display: flex; flex-direction: column; gap: 6px; }
+.dist-card { flex: 1; }
+.dist-list { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; font-size: 0.9em; }
+.dist-list .input.number { width: 3.6em; height: 1.6em; }
+.props-card .flag-grid { grid-template-columns: repeat(4, auto); justify-content: start; gap: 1px 4px; font-size: 0.88em; }
+.props-card .flag-btn { gap: 0.3em; padding: 1px 3px; }
+.props-card .flag-key { min-width: 1.55em; height: 1.55em; }
+.props-card .flag-markall { padding: 1px 3px; }
+.props-card .more { margin-top: 3px; }
+.props-card .extras { margin-top: 3px; max-width: 30rem; }
+.search-props-card .search-row { gap: 4px var(--space-smd); padding: 0; font-size: 0.9em; }
+.form-host > .preview-card { margin-top: 6px; padding: 4px var(--space-smd) 5px; }
+.preview-card .card-title { margin-bottom: 0; }
+.preview-card .preview-notes { margin-top: 2px; font-size: 0.8em; }
+.preview-card .icon-btn { width: 1.7em; height: 1.7em; }
+
+@media (max-width: 760px) {
+  .side-row { flex-direction: column; }
+  .side-col { flex-basis: auto; }
+  .props-card .flag-grid { grid-template-columns: repeat(2, auto); }
+}
+.form-host > .preview-card { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-smd); }
+.preview-card .card-title-row { flex-wrap: nowrap; align-items: center; }
+.preview-card .preview-notes { flex-basis: 100%; }
+
+/* 3.8.0 ─────────────────────────────────────────────────────────── */
+/* top row: no title; in the results it carries the results actions */
+.topbar { height: auto; min-height: var(--top-bar-height); flex-wrap: wrap; padding-block: 4px; }
+.topbar h1:empty { display: none; }
+.topbar .topbar-tools { display: flex; flex: 1; min-width: 0; }
+.topbar .topbar-tools .results-head { flex: 1; gap: 4px 8px; font-size: 0.92em; }
+.topbar .topbar-chip[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+
+/* distance box: no +/- buttons, a full triangle on each side */
+.sheet .joint { flex-direction: row; align-items: center; gap: 2px; }
+.sheet .joint .input.number { width: 2.4em; -moz-appearance: textfield; appearance: textfield; }
+.sheet .joint .input.number::-webkit-inner-spin-button,
+.sheet .joint .input.number::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tri-btn {
+  display: inline-grid; place-items: center; width: 1.45em; height: 1.75em; padding: 0;
+  border: 1px solid var(--color-outline-variant); border-radius: var(--radius);
+  background: var(--color-surface-container-lowest); color: var(--color-on-surface-variant);
+  font-size: 0.8em; line-height: 1; cursor: pointer;
+}
+.tri-btn[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.tri-btn.tri-left { cursor: default; }
+
+/* "בחירה": arrows for a whole row (beside the main row) and a whole column (above it) */
+.pick-side, .pick-top { display: flex; align-items: stretch; justify-content: stretch; }
+.pick-strip { flex: 1; min-height: 12px; min-width: 12px; border-radius: 2px; background: transparent; }
+.pick-strip:hover { background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
+.pick-col { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><path d='M10 18 L3 8 H7 V2 H13 V8 H17 Z' fill='black' stroke='white'/></svg>") 10 18, s-resize; }
+.pick-row { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><path d='M2 10 L12 3 V7 H18 V13 H12 V17 Z' fill='black' stroke='white'/></svg>") 2 10, w-resize; }
+
+/* properties in groups, every one a button with its full name */
+.flag-groups { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.88em; }
+/* every group in a frame with a thin line; the title centred over the buttons,
+   on a background from one side of the frame to the other */
+.flag-group {
+  display: flex; flex-direction: column; gap: 0; min-width: 0;
+  border: 1px solid var(--color-outline-variant); border-radius: var(--radius);
+  overflow: hidden; align-self: flex-start;
+}
+.flag-group-title {
+  font-size: 0.85em; font-weight: 700; color: var(--color-on-surface-variant);
+  text-align: center; padding: 1px 6px;
+  background: var(--color-surface-container-highest);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+.flag-group-items { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 3px; }
+.prop-btn { border: 1px solid var(--color-outline-variant); padding: 1px 6px; white-space: nowrap; justify-content: center; text-align: center; }
+.prop-btn .flag-name { flex: 1 1 auto; text-align: center; }
+.prop-btn[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.prop-btn[aria-pressed="true"] .approx-mark { color: inherit; }
+/* "בחירה מהירה" in the top row: as high as the corpora buttons, with their lettering */
+.at-box { display: flex; align-items: center; flex: 0 1 auto; min-width: 7em; box-sizing: border-box;
+  width: 13em; height: 32px; font-size: 12px; font-weight: 600; cursor: text;
+  border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface-container-lowest); }
+.at-box[hidden] { display: none; }
+.at-box:focus-within { border-color: var(--color-primary); }
+/* with a choice the box looks like a pressed button */
+.at-box.chosen { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3); }
+.at-box.chosen .at-input, .at-box.chosen .at-close { color: var(--color-on-primary); }
+.at-mark { flex: none; display: flex; margin-inline-start: 8px; }
+.at-mark[hidden] { display: none; }
+.at-mark .icon, .at-item .icon { width: 14px; height: 14px; }
+.at-mark + .at-input { padding-inline-start: 5px; }
+.at-item .icon { vertical-align: -2px; margin-inline-end: 6px; }
+.at-input { flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 0 8px; border: 0; outline: 0;
+  background: transparent; color: var(--color-on-surface); font: inherit; }
+.at-input::placeholder { color: var(--color-on-surface-variant); opacity: 0.8; }
+.at-box .at-close { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; margin-inline-end: 2px; }
+.at-box .at-close svg { width: 14px; height: 14px; }
+.at-list { position: fixed; z-index: 1000; overflow-y: auto;
+  background: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: 13px; font-weight: 400; }
+.at-item { display: block; width: 100%; text-align: start; border: 0; background: transparent; color: inherit; font: inherit; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.at-item:hover, .at-item.active { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.at-item, .at-item span { font-weight: 400; }
+/* the list is inside the box, which is white on dark while a choice is pressed:
+   the list itself is always black on white */
+.at-box .at-list { background: #fff; color: #000; }
+.at-box .at-list .muted { color: #555; }
+.at-empty { padding: 4px 10px; }
+.at-sep { height: 0; margin: 3px 6px; border-top: 1px solid var(--color-outline-variant); }
+.at-box .at-list .at-sep { border-top-color: #bbb; }
+.per-category { display: flex; flex-direction: column; gap: 0.3em; font-size: 0.9em; }
+.per-category-count input { width: 8em; flex: none; }
+.per-category-count { display: flex; align-items: center; gap: 6px; }
+/* gizra and form of the found word, under a result */
+.root-info { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; }
+/* the property symbols */
+.flag-icon { width: 3.75em; height: 2em; flex: 0 0 auto; display: block; }
+.badges .marker .flag-icon { width: 3.4em; height: 1.8em; }
+/* on a pressed button the squares are light, so their letter takes the colour of the button */
+.prop-btn[aria-pressed="true"] .flag-icon .fi-white { fill: var(--color-primary); }
+.prop-btn[aria-pressed="true"] .flag-icon .fi-white-line { stroke: var(--color-primary); }
+.flag-icon text { stroke: none; font-family: Arial, sans-serif; font-style: normal; }
+.flag-icon .fi-text { fill: currentColor; }
+.flag-icon .fi-white { fill: #fff; }
+.flag-icon .fi-white-line { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
+.prop-btn .flag-icon { margin-inline-end: 4px; }
+.badges .marker.with-icon { padding: 1px 2px; }
+.jump-btn svg { stroke-width: 2.2; }
+/* no hover effect on the property buttons (it turned a pressed button white) */
+.prop-btn.flag-btn:hover:not(:disabled) { background: transparent; }
+.prop-btn.flag-btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--color-primary); color: var(--color-on-primary); }
+
+/* notice when the results are partial */
+.partial-note {
+  margin: 4px 0; padding: 4px 8px; border-radius: var(--radius); font-size: 0.9em;
+  background: color-mix(in srgb, var(--color-tertiary) 14%, transparent); color: var(--color-on-surface);
+  border-inline-start: 3px solid var(--color-tertiary);
+}
+.partial-note[hidden] { display: none; }
+.topbar .results-status { min-width: 8em; }
+
+/* צורות השורש */
+.root-forms { display: flex; flex-direction: column; gap: 0.6em; }
+.root-gizra { border: 1px solid var(--color-outline-variant, #ccc); border-radius: 8px; padding: 0.45em 0.6em; }
+.root-subs { display: flex; flex-direction: column; gap: 0.25em; padding-inline-start: 1.6em; margin-top: 0.3em; }
+.root-sub-label { font-weight: 600; min-width: 4.5em; }
+
+/* 3.12: lighter, smaller property marks; ח drawn; negation = red line through the word */
+.badges .marker {
+  min-width: 1.15em; height: 1.15em; padding: 0 0.12em;
+  font-size: 0.8em; font-weight: 500;
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  color: color-mix(in srgb, var(--color-primary) 80%, var(--color-on-surface-variant));
+}
+.badges .marker:hover { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.badges .marker .marker-glyph { width: 0.95em; height: 0.95em; display: block; }
+.word-input.negated {
+  text-decoration: line-through;
+  text-decoration-color: rgba(220, 38, 38, 0.5);
+  text-decoration-thickness: 0.14em;
+}
+
+/* צורות שנמצאו */
+.found-root + .found-root { margin-top: var(--space-md); }
+.found-group { margin-block: 0.4em; }
+.found-group-title { margin-bottom: 0.2em; }
+.found-forms { display: flex; flex-wrap: wrap; gap: 0.3em; }
+.found-form {
+  display: inline-flex; align-items: center; gap: 0.3em; cursor: pointer;
+  padding: 0.1em 0.45em; border: 1px solid var(--color-outline-variant); border-radius: var(--radius);
+}
+.found-form input { margin: 0; }
+.found-form.removed .found-word { text-decoration: line-through; text-decoration-color: rgba(220, 38, 38, 0.6); opacity: 0.7; }
+
+/* 0.6.1: direction arrows without frame or background – full = on, hollow = off */
+.tri-btn, .tri-btn[aria-pressed="true"] {
+  border: none; background: transparent; color: var(--color-primary);
+  font-size: 0.95em; width: 1.2em;
+}
+.tri-btn:not([aria-pressed="true"]) { color: var(--color-on-surface-variant); }
+.tri-btn:hover { background: transparent; opacity: .75; }
+/* Aramaic marks: no background */
+.badges .marker.plain, .badges .marker.plain:hover { background: transparent; }
+.badges .marker .marker-glyph text { font-family: 'Noto Rashi Hebrew', 'NotoRashiHebrew', 'Guttman Rashi', 'Rashi', serif; stroke: none; }
+
+/* 0.6.2: source of the forms one under the other, the radio circles in one column */
+.root-src { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35em; }
+.root-src .root-src-row { display: flex; align-items: center; gap: 0.5em; width: 100%; }
+.root-src .root-src-row input { flex: none; margin: 0; }
+/* entries of the Tanakh database: buttons, several can be chosen */
+.root-entry {
+  display: flex; align-items: baseline; gap: 0.6em; width: 100%; text-align: start;
+  padding: 0.35em 0.6em; border: 1px solid var(--color-outline-variant); border-radius: var(--radius);
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.root-entry:hover { background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
+.root-entry[aria-pressed="true"] {
+  background: var(--color-secondary-container); color: var(--color-on-secondary-container);
+  border-color: var(--color-primary);
+}
+/* נטיות */
+.root-infl { display: flex; flex-direction: column; gap: 0.35em; }
+.root-infl[hidden] { display: none; }
+.root-infl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; }
+.root-infl-title { font-weight: 600; min-width: 5.5em; }
+/* found forms: no checkbox; a click turns the form red = marked for removal */
+button.found-form { background: transparent; color: inherit; font: inherit; }
+.found-form.removed { border-color: rgba(220, 38, 38, 0.6); }
+.found-form.removed .found-word { color: #dc2626; text-decoration: none; opacity: 1; font-weight: 600; }
+.root-entry[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--color-primary); }
+.root-infl-btn[aria-pressed="true"] { border-color: var(--color-primary); font-weight: 600; }
+
+/* 0.6.4: קבוצות מאפיינים – a row above the property groups */
+.preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-block: 2px 6px; font-size: 0.88em; }
+.preset-row .preset-select { min-width: 10em; max-width: 16em; padding-block: 2px; }
+.preset-row .btn { padding: 1px 6px; }
+/* Aramaic prefixes/suffixes: the grammatical < or > with a small rashi א beside its wide side */
+.badges .marker .aram-mark { display: inline-flex; align-items: center; gap: 0.05em; line-height: 1; }
+.badges .marker .aram-alef { font-size: 0.68em; }
+/* 0.6.5: the whole top row in one line, lower */
+.topbar { flex-wrap: nowrap; min-height: 40px; padding-block: 2px; gap: 8px; }
+.topbar .topbar-side { gap: 8px; }
+.topbar .topbar-side:first-child { flex: 1 1 auto; }
+.topbar .topbar-end { flex: 0 1 auto; }
+.topbar .topbar-chip { max-width: 24vw; padding: 3px 10px; }
+.topbar .topbar-tools { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.topbar .topbar-tools .results-head,
+.topbar .topbar-tools .results-actions { flex-wrap: nowrap; }
+.topbar .topbar-tools .results-head { gap: 6px; }
+.topbar .topbar-tools .btn { padding-block: 2px; min-height: 0; white-space: nowrap; }
+.topbar .topbar-tools .input.select { padding-block: 1px; min-height: 0; }
+.topbar .results-status { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 0.6.5: filter notice on the right, query centred above the results */
+.results-sub { justify-content: flex-start; margin-bottom: var(--space-xs); }
+.results-sub[hidden] { display: none; }
+.results-main > .results-query { justify-content: center; text-align: center; padding: 0.2em 0 0.5em; }
+/* 0.9.0: the title of the books list with its "?" button */
+.books-title-row { display: flex; align-items: center; gap: 0.5em; margin-bottom: var(--space-sm); }
+.books-title-row .card-title { margin: 0; }
+.books-help-btn {
+  flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--color-primary); background: transparent; color: var(--color-primary);
+  font: inherit; font-size: 0.85em; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.books-help { line-height: 1.5; }
+.books-help h3 { margin: 0.8em 0 0.2em; font-size: 1em; }
+.books-help p { margin: 0 0 0.4em; }
+.book-group summary .book-title.jump { cursor: pointer; }
+.book-group summary .group-toggle { flex-shrink: 0; transition: transform 0.15s; transform: rotate(90deg); }
+.book-group[open] > summary .group-toggle { transform: none; }
+.book-row .icon-btn { opacity: 0.55; flex-shrink: 0; }
+.book-row:hover .icon-btn, .book-row .icon-btn:focus-visible { opacity: 1; }
+.hit-flash { animation: hit-flash 1.6s ease-out; }
+@keyframes hit-flash {
+  0% { background: color-mix(in srgb, var(--color-primary) 28%, transparent); }
+  100% { background: transparent; }
+}
+/* 0.7.7 ─────────────────────────────────────────────────────────── */
+/* "מאגרים:" + two toggle buttons of a fixed size ("הכל" and the chosen corpora) */
+.topbar .topbar-scope-label { font-size: 12px; font-weight: 600; color: var(--color-on-surface-variant); white-space: nowrap; }
+.topbar .scope-toggle { justify-content: center; flex: 0 0 auto; box-sizing: border-box; }
+.topbar .scope-all { width: 3.6em; }
+.topbar .scope-pick { width: 13em; max-width: 24vw; justify-content: flex-start; }
+.topbar .scope-toggle { border: 1px solid var(--color-outline); }
+.topbar .scope-toggle[aria-pressed="false"] {
+  background: var(--color-surface-container-high); color: var(--color-on-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28); /* raised, so an unpressed one still looks like a button */
+}
+.topbar .scope-toggle[aria-pressed="false"]:hover { background: var(--color-surface-container-highest, var(--color-surface-container-high)); border-color: var(--color-primary); }
+.topbar .scope-toggle[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3); }
+/* the query with its explanation, in the top row */
+.topbar .topbar-query { flex: 0 1 auto; min-width: 0; max-width: 34vw; overflow: hidden; }
+.topbar .topbar-query:empty { display: none; }
+.topbar .topbar-query .results-query { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9em; }
+/* properties: taller buttons */
+.prop-btn { padding: 4px 6px; min-height: 2em; }
+/* 0.8.7: every book in the list in the text colour */
+.book-title { color: var(--color-on-surface); }
+
+/* short pop-up message (filter notes) */
+.toast {
+  position: fixed; inset-inline: 0; bottom: 16px; margin: 0 auto; width: fit-content; max-width: 90vw; z-index: 50;
+  padding: 8px 14px; border-radius: var(--radius); font-size: 0.9em; pointer-events: none;
+  background: var(--color-inverse-surface, #333); color: var(--color-inverse-on-surface, #fff);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.toast[hidden] { display: none; }
+
+/* 0.8.7: taller buttons in the top row, and the "הגדרות חיפוש" pop-up */
+.topbar .topbar-tools .btn.results-main-btn { min-height: 2.5em; padding-block: 6px; }
+.search-settings { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-smd); min-width: 17rem; }
+.search-settings-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.search-settings-row .input { width: 11em; }
+
+/* 0.8.8: one height for every button in the top row */
+.topbar .topbar-tools .btn,
+.topbar .topbar-tools .btn.results-main-btn,
+.topbar .topbar-tools .icon-btn,
+.topbar .topbar-chip.scope-toggle {
+  box-sizing: border-box; height: 32px; min-height: 32px; padding-block: 0; flex-shrink: 0;
+}
+.topbar .topbar-tools .icon-btn { width: 32px; }
+.topbar .topbar-tools .btn[hidden] { display: none; }
+/* 0.8.8: the query alone above the results, with a round "!" button for the explanations */
+.results-main > .results-query .query-info-btn {
+  flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--color-primary); background: transparent; color: var(--color-primary);
+  font: inherit; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.query-info-btn:hover { background: color-mix(in srgb, var(--color-primary) 12%, transparent) !important; }
+.query-notes { padding: var(--space-smd); max-width: min(32rem, 90vw); max-height: 60vh; overflow-y: auto; line-height: 1.5; }
+.query-notes p { margin: 0 0 0.6em; }
+.query-notes p:last-child { margin-bottom: 0; }
+
+/* 0.8.8: the forms button sits right after the result count */
+.topbar .topbar-tools .results-status { flex: 0 1 auto; }
+.topbar .topbar-tools .results-actions.end { margin-inline-start: auto; }
+
+/* 0.8.9: the drawn marks inside the symbols table of the help window */
+.flag-key .marker-glyph { width: 1em; height: 1em; display: block; }
+.flag-key .marker-glyph text { font-family: 'Noto Rashi Hebrew', 'NotoRashiHebrew', 'Guttman Rashi', 'Rashi', serif; stroke: none; }
+.flag-key .aram-mark { display: inline-flex; align-items: center; gap: 0.05em; line-height: 1; }
+.flag-key .aram-alef { font-size: 0.68em; }
+
+/* 0.11.0 ─────────────────────────────────────────────────────────── */
+/* under a word: one static symbol for all its properties, no background */
+.word-symbol-box { display: inline-flex; color: var(--color-primary); cursor: default; }
+.word-symbol { height: 2.3em; width: auto; display: block; }
+.word-symbol text { stroke: none; font-family: Arial, sans-serif; font-style: normal; }
+.word-symbol .fi-text { fill: currentColor; }
+.word-symbol .fi-white { fill: #fff; }
+.word-symbol .fi-white-line { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
+.word-symbol-text { color: var(--color-primary); font-size: 0.85em; align-self: center; cursor: default; }
+
+/* small circle with an explanation on hover */
+.hover-tip {
+  flex: 0 0 auto; width: 15px; height: 15px; border-radius: 50%; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--color-primary); color: var(--color-primary);
+  font-size: 10px; font-weight: 700; line-height: 1; cursor: help;
+}
+.hover-tip-body {
+  display: none; position: fixed; z-index: 60; box-sizing: border-box;
+  width: max-content; max-width: min(30rem, 90vw); max-height: 60vh; overflow-y: auto;
+  padding: 8px 12px; border-radius: var(--radius); text-align: start; white-space: normal;
+  background: var(--color-surface); color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  font-size: 13px; font-weight: 400; line-height: 1.5; cursor: default;
+}
+.hover-tip:hover .hover-tip-body, .hover-tip:focus .hover-tip-body { display: block; }
+.hover-tip-body > span, .hover-tip-body .books-help > * { display: block; margin-bottom: 0.4em; }
+.hover-tip-body > span:last-child { margin-bottom: 0; }
+.partial-mark { display: inline-flex; align-items: center; gap: 0.3em; font-size: 0.88em; font-weight: 600; color: var(--color-tertiary); }
+.partial-mark[hidden] { display: none; }
+.partial-mark .hover-tip { border-color: var(--color-tertiary); color: var(--color-tertiary); }
+
+/* "טוען…" lies over the text, so the window does not grow and the results below do not jump */
+.hit-context { position: relative; min-height: 1.6em; }
+.context-status.loading {
+  position: absolute; bottom: 0; inset-inline-end: 12px; padding: 0 6px; pointer-events: none;
+  background: var(--color-surface); border-radius: var(--radius);
+}
+
+/* root window: gizrot and patterns as buttons, like the entries of the Tanakh database */
+.root-forms .root-entry { flex-shrink: 0; }
+.root-forms .root-gizra { flex-shrink: 0; }
+.root-gizra .root-subs { padding-inline-start: 1.2em; }
+.root-entry:disabled { opacity: 0.45; cursor: default; }
+
+/* 0.12.0 ─────────────────────────────────────────────────────────── */
+/* "תוצאות חלקיות" on the right, in line with the start of the result lines */
+.results-main > .results-query { position: relative; }
+.results-main > .results-query:has(.partial-mark:not([hidden])) { padding-inline: 9.5em; min-height: 1.7em; }
+.results-main > .results-query .partial-mark { position: absolute; right: 0.75em; top: 0.25em; white-space: nowrap; }
+/* the properties area keeps one height, with or without properties (main and alternative words) */
+.badges, .badges:empty { display: flex; flex-wrap: nowrap; overflow: hidden; height: 1.8em; min-height: 1.8em; }
+.word-symbol { height: 1.7em; }
+/* צורות השורש: a gizra has a checkbox; its patterns stay buttons */
+.root-gizra-check { display: flex; align-items: center; gap: 0.5em; cursor: pointer; }
+.root-gizra-check input { flex: none; margin: 0; }
+.root-sub .root-sub-form { min-width: 11em; }
+.root-default { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; }
+
+/* 0.15.0: a little bigger root window, roots with niqqud */
+.dialog.root-dialog { width: min(100%, 44rem); max-height: 94vh; }
+.root-select { font-family: var(--font-main); font-size: 1.25em; min-width: 14em; max-width: 100%; }
+
+/* the row of the property groups lies in the columns of the groups below it:
+   the list over "דקדוקיים" and "השלמות", save over "שפה", delete over "כללי" */
+.props-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; column-gap: 10px; row-gap: 12px; }
+.props-grid > .preset-row, .props-grid > .flag-groups { display: contents; }
+.props-grid .preset-select { grid-column: span 2; max-width: none; min-width: 0; width: 100%; font-size: 0.88em; }
+.props-grid .preset-row .btn { justify-content: center; font-size: 0.88em; }
+.props-grid .flag-group { font-size: 0.88em; }
+/* the "!" circle of a search that is sent as several requests or as a regex */
+.hover-tip.search-tip { width: 20px; height: 20px; font-size: 13px; border-width: 1.5px; }
+.search-tip-list { margin: 4px 0; padding-inline-start: 1.6em; }
+.per-category-chooser { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-inline-start: 1.6em; }
+.per-category-chooser[hidden] { display: none; }
+
+/* the words that are not counted as forms of a root: side by side */
+.root-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.root-chips .root-entry { width: auto; flex: 0 0 auto; }
+
+/* 0.22.0: execution steps, patterns in "צורות שנמצאו" */
+.step-block { border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 0.35em 0.6em; }
+.step-head { font-weight: 600; overflow-wrap: anywhere; }
+.step-line { overflow-wrap: anywhere; user-select: text; }
+.query-details { user-select: text; }
+.found-patterns { margin-top: 0.6em; }
+.found-patterns summary { cursor: pointer; font-weight: 600; }
+.found-removed-list { color: #dc2626; margin-block: 0.3em; }
+
+/* 0.25.0: smart search and smart root */
+.smart-body { display: flex; flex-direction: column; gap: 8px; }
+.smart-input { width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: 1.05em; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); background: transparent; color: inherit; }
+.smart-groups { display: flex; flex-direction: column; gap: 6px; }
+.smart-group { display: flex; flex-direction: column; gap: 2px; text-align: start; padding: 6px 8px; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.smart-check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.smart-check[hidden] { display: none; }
+.smart-group.on { border-width: 2px; font-weight: 500; }
+.smart-list { display: flex; flex-direction: column; gap: 6px; }
+.smart-hit { border-bottom: 1px solid var(--color-outline-variant); padding-bottom: 6px; }
+.smart-hit-head { display: flex; align-items: center; gap: 6px; }
+.smart-hit-head strong { flex: 1; }
+.smart-hit-text { user-select: text; overflow-wrap: anywhere; }
+
+/* 0.27.0 */
+.results-balloon {
+  align-self: center; display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap;
+  max-width: min(36em, 100%); margin: var(--space-md) auto; padding: 0.7em 1.1em;
+  background: var(--color-secondary-container); color: var(--color-on-secondary-container);
+  border: 1px solid var(--color-outline-variant); border-radius: 16px;
+}
+.results-balloon[hidden] { display: none; }
+.results-balloon.error { background: color-mix(in srgb, #c62828 10%, var(--color-surface-container-lowest)); border-color: color-mix(in srgb, #c62828 45%, transparent); }
+.badges { cursor: pointer; }
+.frame-scroll .frame { box-sizing: border-box; width: calc(100% + var(--scrollbar-w, 0px)); margin-left: calc(-1 * var(--scrollbar-w, 0px)); }
+.frame-scroll { overflow-x: hidden; }
+.smart-word { color: #d32f2f; font-weight: 700; }
+.smart-group { display: flex; flex-direction: column; gap: 0.3em; text-align: start; }
+.smart-group[aria-pressed="true"] { outline: 2px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.smart-near { font-size: 0.85em; color: var(--color-on-surface-variant); border-top: 1px dashed var(--color-outline-variant); padding-top: 0.25em; }
+
+/* 0.30.0: saved property groups sit in the top row (right side, beside the title) */
+.topbar .topbar-tools .preset-row { flex-wrap: nowrap; margin: 0; white-space: nowrap; }
+.topbar .topbar-tools .preset-row .btn { padding-block: 2px; min-height: 0; }
+.preset-select { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; text-align: start; }
+.preset-select .preset-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset-list .preset-item { display: flex; align-items: center; }
+.preset-list .preset-item .menu-item { flex: 1; }
+.preset-row .btn .btn-label:empty { display: none; }
+/* the list of the property groups: as the list of "בחירה מהירה" (white, same border and rows); the arrow is always at the left edge */
+.preset-select .preset-label { flex: 1 1 auto; }
+.preset-select .icon { flex: none; margin-inline-start: auto; }
+.preset-list.at-list { position: fixed; background: #fff; color: #000; padding: 2px 0; min-width: 10em; max-height: 260px; }
+.preset-list .preset-item { display: flex; align-items: center; }
+.preset-list .preset-item .at-item { flex: 1 1 auto; width: auto; }
+.preset-list .preset-item .icon-btn { flex: none; width: 24px; height: 24px; min-height: 0; margin-inline-end: 4px; color: #444; }
+.preset-list .preset-item .icon-btn svg { width: 14px; height: 14px; }
+
+/* 0.38.0 ─────────────────────────────────────────────────────────── */
+/* the area of "השאילתה" is gone: the notes line shows only when there is an error / warning */
+.preview-card.preview-notes-only { margin-top: 4px; padding: 0 var(--space-smd); }
+.preview-card.preview-notes-only[hidden] { display: none; }
+.preview-card.preview-notes-only .preview-notes { margin: 0; padding: 0; list-style: none; font-size: 0.85em; }
+/* the "!" and the open button beside the title of the properties */
+.query-tip-host { display: inline-flex; align-items: center; gap: 4px; }
+.query-tip-host:empty { display: none; }
+/* the title of each card of the search screen: on a background from one side of the frame
+   to the other, as the title of each group of properties; a bigger gap under it */
+.table-page .sheet-card, .table-page .props-card, .table-page .dist-card { padding-top: 0; }
+.table-page .sheet-card > .card-title-row, .table-page .props-card > .card-title-row, .table-page .dist-card > .card-title {
+  margin: 0 calc(-1 * var(--space-smd)) 6px;
+  padding: 2px 8px;
+  background: var(--color-surface-container-highest);
+  border-bottom: 1px solid var(--color-outline-variant);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  color: var(--color-on-surface-variant);
+  align-items: center;
+}
+.table-page .sheet-card > .card-title-row .card-title, .table-page .props-card > .card-title-row .card-title { margin: 0; text-align: center; color: var(--color-on-surface-variant); }
+.table-page .dist-card > .card-title { text-align: center; }
+.table-page .props-card > .card-title-row, .table-page .dist-card > .card-title { margin-bottom: 12px; }
+/* the buttons of the properties: a little taller, with more space between them */
+.prop-btn { padding: 6px 6px; min-height: 2.4em; }
+.flag-group-items { gap: 5px; padding: 5px; }
+/* the list of the property groups: as high as the save button beside it */
+.preset-row { align-items: stretch; }
+.preset-row .preset-select { box-sizing: border-box; min-height: 0; height: auto; padding-block: 0; line-height: 1.2; }
+.preset-row .btn { box-sizing: border-box; }
+
+/* 0.39.0 ─────────────────────────────────────────────────────────── */
+/* the titles of the search screen ("מילות החיפוש", "מאפייני המרכיב לחיפוש", "מרחקים"): one equal height,
+   a blue background with white text as the "בצע חיפוש" button, the title at the right edge and the
+   explanations (hint / "חל על" / "!") at the left edge */
+.table-page .sheet-card > .card-title-row, .table-page .props-card > .card-title-row, .table-page .dist-card > .card-title {
+  box-sizing: border-box;
+  height: 30px;
+  min-height: 30px;
+  padding-block: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-bottom: 1px solid var(--color-primary);
+}
+.table-page .dist-card > .card-title { display: flex; align-items: center; line-height: 1.2; }
+.table-page .sheet-card > .card-title-row .card-title, .table-page .props-card > .card-title-row .card-title,
+.table-page .dist-card > .card-title {
+  margin: 0; text-align: start; color: var(--color-on-primary);
+}
+.table-page .sheet-card > .card-title-row .card-title, .table-page .props-card > .card-title-row .card-title { flex: 1 0 auto; }
+.table-page .card-title-row .card-hint, .table-page .card-title-row .props-target, .table-page .props-card > .card-title-row > :not(.card-title) {
+  color: var(--color-on-primary);
+  opacity: 0.92;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+.table-page .props-card > .card-title-row .hover-tip, .table-page .props-card > .card-title-row .hover-tip.search-tip {
+  color: var(--color-on-primary); border-color: var(--color-on-primary);
+}
+/* "בחר הכל" / "ביטול הבחירה": the same colour and height as "ניקוי הכל" */
+.sheet-bars .select-btn { min-height: 1.9em; padding-block: 0.15em; }.table-page .props-card > .card-title-row .card-title { flex: 0 0 auto; }
+.table-page .props-card > .card-title-row > .card-hint { margin-inline-start: auto; }/* 0.39.0 (ב): the blue title of "מרחקים" spans the whole frame again (my margin:0 had cancelled the negative side margins); a bigger gap under it */
+.table-page .dist-card > .card-title { margin: 0 calc(-1 * var(--space-smd)) 18px; }
+/* ── 0.9.0: the Bar-Ilan arrangement ───────────────────── */
+.frame { grid-template-columns: 7rem minmax(0, 62rem) 12.5rem; }
+.frame.no-actions { grid-template-columns: minmax(0, 78rem); }
+.frame.no-actions .rail { display: none; }
+
+/* the search types, on the right side */
+.rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) 0; }
+.rail-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 0.2em;
+  padding: 0.55em 0.25em; border: none; border-radius: var(--radius);
+  background: transparent; color: var(--color-on-surface-variant); cursor: pointer;
+}
+.rail-btn .icon { width: 1.6em; height: 1.6em; }
+.rail-label { font-size: 0.8em; font-weight: 600; line-height: 1.25; text-align: center; }
+.rail-btn:hover { background: color-mix(in srgb, var(--color-primary) 8%, transparent); color: var(--color-on-surface); }
+.rail-btn.active { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+.rail-divider { height: 1px; margin: var(--space-xs); background: var(--color-outline-variant); }
+
+.grid-page { gap: 6px; }
+.grid-page .card { padding: 6px var(--space-smd) 8px; }
+.grid-page .card-title { margin-bottom: 4px; }
+.link-btn { font-size: 0.82em; font-weight: 600; }
+
+/* the table of components */
+.grid-scroll { overflow-x: auto; }
+.grid-table { display: grid; grid-auto-rows: max-content; align-items: center; row-gap: 3px; width: 100%; }
+.grid-head, .grid-foot { position: relative; text-align: center; align-self: stretch; }
+.grid-title { border: none; background: transparent; padding: 0 0.4em; border-radius: var(--radius); font-weight: 700; color: var(--color-on-surface); cursor: pointer; }
+.grid-title:hover { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+/* "וגם" sits on the line between two components */
+.grid-and { position: absolute; inset-inline-start: 0; transform: translateX(50%); font-size: 0.75em; font-weight: 700; color: var(--color-primary); background: var(--surface-card); padding: 0 2px; z-index: 1; }
+.grid-foot { font-size: 0.75em; color: var(--color-on-surface-variant); }
+.grid-or { font-size: 0.8em; font-weight: 700; color: var(--color-on-surface-variant); text-align: center; }
+.grid-cell { display: flex; align-items: center; gap: 2px; min-width: 0; align-self: stretch; padding-inline: 6px; }
+.grid-cell.divided, .grid-foot.divided, .grid-head.divided { border-inline-start: 1px solid var(--color-outline-variant); }
+.word-input.grid-input {
+  flex: 1; min-width: 0; height: 2.1em; font-size: 1.1em; text-align: start; padding-inline: 0.45em;
+  border: 1px solid var(--color-outline-variant); border-radius: var(--radius);
+  background: var(--color-surface-container-lowest);
+}
+.word-input.grid-input:focus { border-color: var(--color-primary); }
+.word-input.grid-input.invalid { border-color: var(--color-error); }
+.word-input.grid-input.pattern { border-style: dashed; border-color: var(--color-tertiary); }
+.grid-cell.focused .grid-input { border-color: var(--color-primary); border-width: 2px; }
+.grid-cell.selected .grid-input { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+.phrase-cell .grid-input { border-inline-start: 3px solid var(--color-primary); }
+/* the property letters beside the field, as in Bar-Ilan */
+.grid-marks { display: flex; flex-wrap: wrap; align-content: center; gap: 1px; width: 2.6em; flex: none; }
+.grid-mark { border: none; background: transparent; padding: 0; min-width: 1.1em; cursor: pointer; font-weight: 700; font-size: 0.85em; line-height: 1.1; color: var(--color-primary); }
+.grid-mark:hover { color: var(--color-error); }
+.grid-mark .flag-icon, .grid-mark svg { width: 1.2em; height: 1.2em; }
+
+/* distances */
+.grid-dist-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-md); font-size: 0.93em; }
+.grid-dist-row + .grid-dist-row { margin-top: 6px; }
+.grid-pairs { display: flex; flex-wrap: wrap; gap: 4px var(--space-lg); }
+.grid-pairs.muted-joint { opacity: 0.5; }
+.grid-pair { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.grid-dist-row .input.number { width: 4em; height: 1.9em; }
+.dir-btn { display: inline-grid; place-items: center; width: 2.2em; height: 1.9em; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); background: transparent; color: var(--color-on-surface-variant); cursor: pointer; }
+.dir-btn[aria-pressed="true"] { color: var(--color-primary); border-color: var(--color-primary); }
+
+/* the property letters */
+.letter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px var(--space-sm); align-items: center; }
+.letter-btn { display: flex; align-items: center; gap: 0.5em; min-width: 0; padding: 2px 4px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--color-on-surface); text-align: start; cursor: pointer; }
+.letter-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.letter-btn:disabled { opacity: 0.45; cursor: default; }
+.letter-key { display: inline-grid; place-items: center; flex: none; width: 1.8em; height: 1.8em; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); background: var(--color-surface-container-high); font-weight: 700; }
+.letter-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.letter-btn[aria-pressed="true"] .letter-key { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.letter-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.93em; }
+.letter-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-sm); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--color-outline-variant); font-size: 0.9em; }
+.letter-extra .prop-btn { min-height: 2em; padding: 2px 8px; }
+
+.check-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
+
+/* the single line forms */
+.line-label { display: block; margin-bottom: var(--space-sm); font-weight: 600; }
+.line-row { display: flex; align-items: center; gap: var(--space-xs); }
+.line-input { flex: 1; height: 2.4em; font-size: 1.05em; max-width: 36em; }
+.op-grid .flag-btn { gap: 0.5em; }
+.hint { margin: var(--space-sm) 0 0; font-size: 0.82em; color: var(--color-on-surface-variant); }
+.hint code { padding: 0 0.3em; border-radius: var(--radius); background: var(--color-surface-container-high); font-family: var(--font-ui); }
+.example-card p { margin: 0.2em 0; }
+.example-text { color: var(--color-on-surface-variant); }
+.notice p { margin: 0.3em 0; }
+
+/* the found forms window */
+.forms-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 4px var(--space-md); max-height: 20rem; overflow-y: auto; padding: var(--space-xs); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); }
+
+@media (max-width: 900px) {
+  .frame { grid-template-columns: minmax(0, 1fr) 12.5rem; }
+  .frame .rail { grid-column: 1 / -1; position: static; flex-direction: row; flex-wrap: wrap; justify-content: center; padding: var(--space-xs); }
+  .rail-btn { flex-direction: row; padding: 0.3em 0.6em; }
+  .rail-btn .icon { width: 1.2em; height: 1.2em; }
+  .rail-divider { display: none; }
+  .letter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .frame, .frame.no-actions { grid-template-columns: minmax(0, 1fr); }
+}
+.grid-cell { padding-inline: 4px; }
+.grid-marks { width: 2.1em; }
+.phrase-cell .grid-marks { width: auto; }
+.phrase-cell .grid-marks:empty { display: none; }
+.phrase-cell .icon-btn { flex: none; width: 1.6em; height: 1.6em; }
+.phrase-cell .grid-input { font-size: 1em; padding-inline: 0.25em; }
+
+/* the link back to the table sits on the coloured title bar of the flow view */
+.table-page .sheet-card > .card-title-row { flex-wrap: nowrap; align-items: center; }
+.table-page .sheet-card > .card-title-row .link-btn { flex: 0 0 auto; white-space: nowrap; color: var(--color-on-primary); text-decoration: underline; }
+.table-page .sheet-card > .card-title-row .card-hint { flex: 0 1 auto; }

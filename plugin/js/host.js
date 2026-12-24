@@ -26,9 +26,17 @@
     return root.Otzaria;
   }
 
+  // the search requests sent, for "שלבי ביצוע החיפוש"
+  let tracer = null;
+  function setTracer(fn) { tracer = fn; }
+  function trace(method, payload) {
+    if (tracer && /^search\.(query|fullText)$/.test(method)) tracer(method, payload || {});
+  }
+
   /** Calls a host method and returns `data`; throws HostError on failure. */
   async function call(method, payload) {
     let response;
+    trace(method, payload);
     try {
       response = await sdk().call(method, payload || {});
     } catch (error) {
@@ -43,6 +51,7 @@
 
   /** search.query returns an AsyncIterable directly, not a promise. */
   function stream(method, payload) {
+    trace(method, payload);
     return sdk().call(method, payload || {});
   }
 
@@ -70,5 +79,5 @@
     return call('ui.showError', { message }).catch(function () {});
   }
 
-  root.BIHost = { call, stream, on, describeError, notify, notifyError, HostError };
+  root.BIHost = { setTracer, call, stream, on, describeError, notify, notifyError, HostError };
 })(window);
