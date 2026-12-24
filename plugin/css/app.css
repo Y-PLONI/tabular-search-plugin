@@ -28,6 +28,7 @@
   --surface-top-bar: var(--color-surface-container-high);
 
   --font-ui: 'Rubik', system-ui, sans-serif;
+  --font-rashi: 'Noto Rashi Hebrew', 'NotoRashiHebrew', 'Guttman Rashi', 'Rashi', serif;
   --font-main: 'FrankRuhlCLM', 'David', serif;
   --font-size-ui: 15px;
   --line-height-reading: 1.6;
@@ -290,7 +291,7 @@ button, input, select { font: inherit; color: inherit; }
 .word-input:focus { border-bottom-color: var(--color-primary); outline: none; }
 .word-input.invalid { color: var(--color-error); border-bottom-color: var(--color-error); }
 .word-input.pattern { border-bottom-style: dashed; border-bottom-color: var(--color-tertiary); }
-.rashi { font-family: 'Noto Rashi Hebrew', 'NotoRashiHebrew', 'Guttman Rashi', 'Rashi', serif; }
+.rashi { font-family: var(--font-rashi); }
 .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; margin-block: 3px; }
 .badges:empty { display: none; }
 .add-alt {
@@ -320,7 +321,7 @@ button, input, select { font: inherit; color: inherit; }
 .alt-words { display: flex; align-items: flex-start; }
 .alt-words .word-cell + .word-cell { border-inline-start: 1px solid var(--color-outline-variant); }
 .alt-tools { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.3em; padding: 0 0.2em 0.15em; font-size: 0.76em; color: var(--color-on-surface-variant); }
-.alt-btn { border: 1px solid var(--color-outline-variant); border-radius: 4px; background: transparent; padding: 0 0.35em; cursor: pointer; }
+.alt-btn { border: 1px solid var(--color-outline-variant); border-radius: calc(var(--radius) / 2); background: transparent; padding: 0 0.35em; cursor: pointer; }
 .alt-btn:disabled { opacity: 0.4; cursor: default; }
 .comp-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
 .search-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); padding-top: var(--space-xs); }
@@ -481,7 +482,7 @@ button, input, select { font: inherit; color: inherit; }
   flex-direction: column;
   background: var(--surface-card);
   border: 1px solid var(--color-outline-variant);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: var(--space-sm);
 }
 .results-reader[hidden] { display: none; }
@@ -549,7 +550,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .hit-text mark {
   background: transparent;
-  color: #e02020;
+  color: var(--color-error);
   font-weight: 700;
   border-radius: var(--radius);
 }
@@ -585,7 +586,7 @@ button, input, select { font: inherit; color: inherit; }
   border-inline-start: 3px solid var(--color-primary);
   padding-inline-start: 6px;
 }
-.context-line mark { background: transparent; color: #e02020; font-weight: 700; }
+.context-line mark { background: transparent; color: var(--color-error); font-weight: 700; }
 .context-status:empty { display: none; }
 .context-status { padding: var(--space-xs) 0; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-smd); padding: var(--space-md) 0; }
@@ -796,7 +797,7 @@ button, input, select { font: inherit; color: inherit; }
 .select-btn { cursor: pointer; }
 .select-btn[aria-pressed="true"] { outline: 2px solid currentColor; font-weight: 700; }
 .select-btn:disabled { opacity: .45; cursor: default; }
-.word-cell.selected .word-input { background: rgba(70, 120, 230, .22); outline: 2px solid rgba(70, 120, 230, .85); border-radius: 4px; }
+.word-cell.selected .word-input { background: color-mix(in srgb, var(--color-primary) 22%, transparent); outline: 2px solid color-mix(in srgb, var(--color-primary) 85%, transparent); border-radius: calc(var(--radius) / 2); }
 
 /* distances between neighbouring words: centred under the line between them */
 .sheet .joint { justify-self: center; align-self: start; display: flex; align-items: center; gap: 4px; padding: var(--space-xs) 0; position: relative; z-index: 1; }
@@ -928,7 +929,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* "בחירה": arrows for a whole row (beside the main row) and a whole column (above it) */
 .pick-side, .pick-top { display: flex; align-items: stretch; justify-content: stretch; }
-.pick-strip { flex: 1; min-height: 12px; min-width: 12px; border-radius: 2px; background: transparent; }
+.pick-strip { flex: 1; min-height: 12px; min-width: 12px; border-radius: calc(var(--radius) / 4); background: transparent; }
 .pick-strip:hover { background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
 .pick-col { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><path d='M10 18 L3 8 H7 V2 H13 V8 H17 Z' fill='black' stroke='white'/></svg>") 10 18, s-resize; }
 .pick-row { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><path d='M2 10 L12 3 V7 H18 V13 H12 V17 Z' fill='black' stroke='white'/></svg>") 2 10, w-resize; }
@@ -955,12 +956,12 @@ button, input, select { font: inherit; color: inherit; }
 .prop-btn[aria-pressed="true"] .approx-mark { color: inherit; }
 /* "בחירה מהירה" in the top row: as high as the corpora buttons, with their lettering */
 .at-box { display: flex; align-items: center; flex: 0 1 auto; min-width: 7em; box-sizing: border-box;
-  width: 13em; height: 32px; font-size: 12px; font-weight: 600; cursor: text;
+  width: 13em; height: 32px; font-size: 0.8em; font-weight: 600; cursor: text;
   border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface-container-lowest); }
 .at-box[hidden] { display: none; }
 .at-box:focus-within { border-color: var(--color-primary); }
 /* with a choice the box looks like a pressed button */
-.at-box.chosen { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3); }
+.at-box.chosen { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: inset 0 1px 3px color-mix(in srgb, var(--color-scrim) 30%, transparent); }
 .at-box.chosen .at-input, .at-box.chosen .at-close { color: var(--color-on-primary); }
 .at-mark { flex: none; display: flex; margin-inline-start: 8px; }
 .at-mark[hidden] { display: none; }
@@ -973,17 +974,17 @@ button, input, select { font: inherit; color: inherit; }
 .at-box .at-close { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; margin-inline-end: 2px; }
 .at-box .at-close svg { width: 14px; height: 14px; }
 .at-list { position: fixed; z-index: 1000; overflow-y: auto;
-  background: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: 13px; font-weight: 400; }
+  background: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: calc(var(--radius) * 0.75); box-shadow: 0 4px 14px color-mix(in srgb, var(--color-scrim) 18%, transparent); font-size: 0.87em; font-weight: 400; }
 .at-item { display: block; width: 100%; text-align: start; border: 0; background: transparent; color: inherit; font: inherit; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
 .at-item:hover, .at-item.active { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
 .at-item, .at-item span { font-weight: 400; }
 /* the list is inside the box, which is white on dark while a choice is pressed:
    the list itself is always black on white */
-.at-box .at-list { background: #fff; color: #000; }
-.at-box .at-list .muted { color: #555; }
+.at-box .at-list { background: var(--color-surface-container-lowest); color: var(--color-on-surface); }
+.at-box .at-list .muted { color: var(--color-on-surface-variant); }
 .at-empty { padding: 4px 10px; }
 .at-sep { height: 0; margin: 3px 6px; border-top: 1px solid var(--color-outline-variant); }
-.at-box .at-list .at-sep { border-top-color: #bbb; }
+.at-box .at-list .at-sep { border-top-color: var(--color-outline-variant); }
 .per-category { display: flex; flex-direction: column; gap: 0.3em; font-size: 0.9em; }
 .per-category-count input { width: 8em; flex: none; }
 .per-category-count { display: flex; align-items: center; gap: 6px; }
@@ -995,10 +996,10 @@ button, input, select { font: inherit; color: inherit; }
 /* on a pressed button the squares are light, so their letter takes the colour of the button */
 .prop-btn[aria-pressed="true"] .flag-icon .fi-white { fill: var(--color-primary); }
 .prop-btn[aria-pressed="true"] .flag-icon .fi-white-line { stroke: var(--color-primary); }
-.flag-icon text { stroke: none; font-family: Arial, sans-serif; font-style: normal; }
+.flag-icon text { stroke: none; font-family: var(--font-ui); font-style: normal; }
 .flag-icon .fi-text { fill: currentColor; }
-.flag-icon .fi-white { fill: #fff; }
-.flag-icon .fi-white-line { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
+.flag-icon .fi-white { fill: var(--color-surface); }
+.flag-icon .fi-white-line { fill: none; stroke: var(--color-surface); stroke-width: 1.3; stroke-linecap: round; }
 .prop-btn .flag-icon { margin-inline-end: 4px; }
 .badges .marker.with-icon { padding: 1px 2px; }
 .jump-btn svg { stroke-width: 2.2; }
@@ -1017,7 +1018,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* צורות השורש */
 .root-forms { display: flex; flex-direction: column; gap: 0.6em; }
-.root-gizra { border: 1px solid var(--color-outline-variant, #ccc); border-radius: 8px; padding: 0.45em 0.6em; }
+.root-gizra { border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 0.45em 0.6em; }
 .root-subs { display: flex; flex-direction: column; gap: 0.25em; padding-inline-start: 1.6em; margin-top: 0.3em; }
 .root-sub-label { font-weight: 600; min-width: 4.5em; }
 
@@ -1032,7 +1033,7 @@ button, input, select { font: inherit; color: inherit; }
 .badges .marker .marker-glyph { width: 0.95em; height: 0.95em; display: block; }
 .word-input.negated {
   text-decoration: line-through;
-  text-decoration-color: rgba(220, 38, 38, 0.5);
+  text-decoration-color: color-mix(in srgb, var(--color-error) 50%, transparent);
   text-decoration-thickness: 0.14em;
 }
 
@@ -1046,7 +1047,7 @@ button, input, select { font: inherit; color: inherit; }
   padding: 0.1em 0.45em; border: 1px solid var(--color-outline-variant); border-radius: var(--radius);
 }
 .found-form input { margin: 0; }
-.found-form.removed .found-word { text-decoration: line-through; text-decoration-color: rgba(220, 38, 38, 0.6); opacity: 0.7; }
+.found-form.removed .found-word { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--color-error) 60%, transparent); opacity: 0.7; }
 
 /* 0.6.1: direction arrows without frame or background – full = on, hollow = off */
 .tri-btn, .tri-btn[aria-pressed="true"] {
@@ -1057,7 +1058,7 @@ button, input, select { font: inherit; color: inherit; }
 .tri-btn:hover { background: transparent; opacity: .75; }
 /* Aramaic marks: no background */
 .badges .marker.plain, .badges .marker.plain:hover { background: transparent; }
-.badges .marker .marker-glyph text { font-family: 'Noto Rashi Hebrew', 'NotoRashiHebrew', 'Guttman Rashi', 'Rashi', serif; stroke: none; }
+.badges .marker .marker-glyph text { font-family: var(--font-rashi); stroke: none; }
 
 /* 0.6.2: source of the forms one under the other, the radio circles in one column */
 .root-src { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35em; }
@@ -1081,8 +1082,8 @@ button, input, select { font: inherit; color: inherit; }
 .root-infl-title { font-weight: 600; min-width: 5.5em; }
 /* found forms: no checkbox; a click turns the form red = marked for removal */
 button.found-form { background: transparent; color: inherit; font: inherit; }
-.found-form.removed { border-color: rgba(220, 38, 38, 0.6); }
-.found-form.removed .found-word { color: #dc2626; text-decoration: none; opacity: 1; font-weight: 600; }
+.found-form.removed { border-color: color-mix(in srgb, var(--color-error) 60%, transparent); }
+.found-form.removed .found-word { color: var(--color-error); text-decoration: none; opacity: 1; font-weight: 600; }
 .root-entry[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--color-primary); }
 .root-infl-btn[aria-pressed="true"] { border-color: var(--color-primary); font-weight: 600; }
 
@@ -1142,10 +1143,10 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
 .topbar .scope-toggle { border: 1px solid var(--color-outline); }
 .topbar .scope-toggle[aria-pressed="false"] {
   background: var(--color-surface-container-high); color: var(--color-on-surface);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28); /* raised, so an unpressed one still looks like a button */
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-scrim) 28%, transparent); /* raised, so an unpressed one still looks like a button */
 }
 .topbar .scope-toggle[aria-pressed="false"]:hover { background: var(--color-surface-container-highest, var(--color-surface-container-high)); border-color: var(--color-primary); }
-.topbar .scope-toggle[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3); }
+.topbar .scope-toggle[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: inset 0 1px 3px color-mix(in srgb, var(--color-scrim) 30%, transparent); }
 /* the query with its explanation, in the top row */
 .topbar .topbar-query { flex: 0 1 auto; min-width: 0; max-width: 34vw; overflow: hidden; }
 .topbar .topbar-query:empty { display: none; }
@@ -1159,8 +1160,8 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
 .toast {
   position: fixed; inset-inline: 0; bottom: 16px; margin: 0 auto; width: fit-content; max-width: 90vw; z-index: 50;
   padding: 8px 14px; border-radius: var(--radius); font-size: 0.9em; pointer-events: none;
-  background: var(--color-inverse-surface, #333); color: var(--color-inverse-on-surface, #fff);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  background: var(--color-inverse-surface, var(--color-on-surface)); color: var(--color-inverse-on-surface, var(--color-surface));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-scrim) 30%, transparent);
 }
 .toast[hidden] { display: none; }
 
@@ -1197,7 +1198,7 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
 
 /* 0.8.9: the drawn marks inside the symbols table of the help window */
 .flag-key .marker-glyph { width: 1em; height: 1em; display: block; }
-.flag-key .marker-glyph text { font-family: 'Noto Rashi Hebrew', 'NotoRashiHebrew', 'Guttman Rashi', 'Rashi', serif; stroke: none; }
+.flag-key .marker-glyph text { font-family: var(--font-rashi); stroke: none; }
 .flag-key .aram-mark { display: inline-flex; align-items: center; gap: 0.05em; line-height: 1; }
 .flag-key .aram-alef { font-size: 0.68em; }
 
@@ -1205,10 +1206,10 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
 /* under a word: one static symbol for all its properties, no background */
 .word-symbol-box { display: inline-flex; color: var(--color-primary); cursor: default; }
 .word-symbol { height: 2.3em; width: auto; display: block; }
-.word-symbol text { stroke: none; font-family: Arial, sans-serif; font-style: normal; }
+.word-symbol text { stroke: none; font-family: var(--font-ui); font-style: normal; }
 .word-symbol .fi-text { fill: currentColor; }
-.word-symbol .fi-white { fill: #fff; }
-.word-symbol .fi-white-line { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
+.word-symbol .fi-white { fill: var(--color-surface); }
+.word-symbol .fi-white-line { fill: none; stroke: var(--color-surface); stroke-width: 1.3; stroke-linecap: round; }
 .word-symbol-text { color: var(--color-primary); font-size: 0.85em; align-self: center; cursor: default; }
 
 /* small circle with an explanation on hover */
@@ -1216,15 +1217,15 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
   flex: 0 0 auto; width: 15px; height: 15px; border-radius: 50%; box-sizing: border-box;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--color-primary); color: var(--color-primary);
-  font-size: 10px; font-weight: 700; line-height: 1; cursor: help;
+  font-size: 0.67em; font-weight: 700; line-height: 1; cursor: help;
 }
 .hover-tip-body {
   display: none; position: fixed; z-index: 60; box-sizing: border-box;
   width: max-content; max-width: min(30rem, 90vw); max-height: 60vh; overflow-y: auto;
   padding: 8px 12px; border-radius: var(--radius); text-align: start; white-space: normal;
   background: var(--color-surface); color: var(--color-on-surface);
-  border: 1px solid var(--color-outline-variant); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  font-size: 13px; font-weight: 400; line-height: 1.5; cursor: default;
+  border: 1px solid var(--color-outline-variant); box-shadow: 0 4px 14px color-mix(in srgb, var(--color-scrim) 20%, transparent);
+  font-size: 0.87em; font-weight: 400; line-height: 1.5; cursor: default;
 }
 .hover-tip:hover .hover-tip-body, .hover-tip:focus .hover-tip-body { display: block; }
 .hover-tip-body > span, .hover-tip-body .books-help > * { display: block; margin-bottom: 0.4em; }
@@ -1272,7 +1273,7 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
 .props-grid .preset-row .btn { justify-content: center; font-size: 0.88em; }
 .props-grid .flag-group { font-size: 0.88em; }
 /* the "!" circle of a search that is sent as several requests or as a regex */
-.hover-tip.search-tip { width: 20px; height: 20px; font-size: 13px; border-width: 1.5px; }
+.hover-tip.search-tip { width: 20px; height: 20px; font-size: 0.87em; border-width: 1.5px; }
 .search-tip-list { margin: 4px 0; padding-inline-start: 1.6em; }
 .per-category-chooser { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-inline-start: 1.6em; }
 .per-category-chooser[hidden] { display: none; }
@@ -1288,7 +1289,7 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
 .query-details { user-select: text; }
 .found-patterns { margin-top: 0.6em; }
 .found-patterns summary { cursor: pointer; font-weight: 600; }
-.found-removed-list { color: #dc2626; margin-block: 0.3em; }
+.found-removed-list { color: var(--color-error); margin-block: 0.3em; }
 
 /* 0.25.0: smart search and smart root */
 .smart-body { display: flex; flex-direction: column; gap: 8px; }
@@ -1309,14 +1310,14 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
   align-self: center; display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap;
   max-width: min(36em, 100%); margin: var(--space-md) auto; padding: 0.7em 1.1em;
   background: var(--color-secondary-container); color: var(--color-on-secondary-container);
-  border: 1px solid var(--color-outline-variant); border-radius: 16px;
+  border: 1px solid var(--color-outline-variant); border-radius: calc(var(--radius) * 2);
 }
 .results-balloon[hidden] { display: none; }
-.results-balloon.error { background: color-mix(in srgb, #c62828 10%, var(--color-surface-container-lowest)); border-color: color-mix(in srgb, #c62828 45%, transparent); }
+.results-balloon.error { background: color-mix(in srgb, var(--color-error) 10%, var(--color-surface-container-lowest)); border-color: color-mix(in srgb, var(--color-error) 45%, transparent); }
 .badges { cursor: pointer; }
 .frame-scroll .frame { box-sizing: border-box; width: calc(100% + var(--scrollbar-w, 0px)); margin-left: calc(-1 * var(--scrollbar-w, 0px)); }
 .frame-scroll { overflow-x: hidden; }
-.smart-word { color: #d32f2f; font-weight: 700; }
+.smart-word { color: var(--color-error); font-weight: 700; }
 .smart-group { display: flex; flex-direction: column; gap: 0.3em; text-align: start; }
 .smart-group[aria-pressed="true"] { outline: 2px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
 .smart-near { font-size: 0.85em; color: var(--color-on-surface-variant); border-top: 1px dashed var(--color-outline-variant); padding-top: 0.25em; }
@@ -1332,10 +1333,10 @@ button.found-form { background: transparent; color: inherit; font: inherit; }
 /* the list of the property groups: as the list of "בחירה מהירה" (white, same border and rows); the arrow is always at the left edge */
 .preset-select .preset-label { flex: 1 1 auto; }
 .preset-select .icon { flex: none; margin-inline-start: auto; }
-.preset-list.at-list { position: fixed; background: #fff; color: #000; padding: 2px 0; min-width: 10em; max-height: 260px; }
+.preset-list.at-list { position: fixed; background: var(--color-surface-container-lowest); color: var(--color-on-surface); padding: 2px 0; min-width: 10em; max-height: 260px; }
 .preset-list .preset-item { display: flex; align-items: center; }
 .preset-list .preset-item .at-item { flex: 1 1 auto; width: auto; }
-.preset-list .preset-item .icon-btn { flex: none; width: 24px; height: 24px; min-height: 0; margin-inline-end: 4px; color: #444; }
+.preset-list .preset-item .icon-btn { flex: none; width: 24px; height: 24px; min-height: 0; margin-inline-end: 4px; color: var(--color-on-surface-variant); }
 .preset-list .preset-item .icon-btn svg { width: 14px; height: 14px; }
 
 /* 0.38.0 ─────────────────────────────────────────────────────────── */
