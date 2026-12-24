@@ -1,13 +1,13 @@
-# מצא – חיפוש בסגנון בר-אילן לאוצריא
+# חיפוש טבלאי בסגנון בר-אילן – תוסף לאוצריא
 
 תוסף לאוצריא למי שמגיע מתוכנת בר-אילן (פרויקט השו"ת): אותו סידור ואותן אפשרויות, בצבעים ובגופנים של אוצריא,
 במצב בהיר ובמצב כהה.
 
-* מזהה: `community.yahel.precise-search`, גרסה 0.9.0. דרישה: אוצריא 0.9.98.3 ומעלה.
-* מבוסס על תוסף "מצא" 0.8.0, שמבוסס על "חיפוש טבלאי" מאת יהל, סנאי ויפל.
+* מזהה: `community.yahel.table-search`, גרסה 3.0.0. דרישה: אוצריא 0.9.98.3 ומעלה.
+* מבוסס על התוסף המקורי מאת יהל, סנאי ויפל, ועל גרסת ההמשך 0.8.0 שלו.
 * נתוני השורשים מהתנ"ך: ראו `plugin/LICENSE-DATA.txt` (CC BY 4.0).
 * הרשאות: `search.fulltext.read`, `reader.open`, `library.books.read`, `navigation.write`, `network.localhost`.
-* התקנה: באוצריא, תוספים ← התקנה מקובץ ← `dist/metza-0.9.0.otzplugin`.
+* התקנה: באוצריא, תוספים ← התקנה מקובץ ← `dist/bar-ilan-table-search-3.0.0.otzplugin`.
 
 ## המסך
 
@@ -70,7 +70,7 @@ research/          git-ignored: Bar-Ilan material, screenshots (never committed 
 ```powershell
 node --test tests/*.test.js        # unit tests (model, syntax, compiler, forms); or: npm test
 node tools/serve.mjs               # http://localhost:5178/?theme=dark  (mock host; &fail=search or &fail=fulltext simulate errors)
-otzaria pack-plugin plugin -o dist/metza-0.9.0.otzplugin --force
+otzaria pack-plugin plugin -o dist/bar-ilan-table-search-3.0.0.otzplugin --force
 # without an installed Otzaria: <otzaria repo>\build\windows\x64\runner\Release\otzaria.exe pack-plugin …
 ```
 

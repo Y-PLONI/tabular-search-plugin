@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "community.yahel.precise-search",
-  "name": "מצא",
-  "version": "0.9.0",
+  "id": "community.yahel.table-search",
+  "name": "חיפוש טבלאי",
+  "version": "3.0.0",
   "icon": "icon/icon.png",
   "description": "חיפוש בסידור של בר-אילן: טבלת מרכיבים, מילים וביטויים חלופיים, מאפיינים לכל מילה, מרחקים, סדר ושורשים.",
-  "author": "מבוסס על תוסף חיפוש טבלאי של יהל, סנאי ויפל; גרסה 2 בסגנון בר-אילן",
+  "author": "יהל, סנאי ויפל (התוסף המקורי); גרסה 3 בסגנון בר-אילן",
   "entrypoint": "index.html",
   "minAppVersion": "0.9.98.3",
   "sdkVersion": "1.x",
@@ -24,7 +24,7 @@
   },
   "contributes": {
     "toolTab": {
-      "title": "מצא",
+      "title": "חיפוש טבלאי",
       "order": 210,
       "defaultPinned": true,
       "iconName": "document_table_search_24_regular"

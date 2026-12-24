@@ -3,7 +3,7 @@
  * Bar-Ilan stores every tabular query in this syntax (see "שאילתות קודמות"),
  * so the same text is used for the history list and for the advanced view.
  *
- *   8: ($שומר/%מצא) #(אכל/גנב/מכר) *(פקדון/אבידה)*
+ *   8: ($שומר/%שמר) #(אכל/גנב/מכר) *(פקדון/אבידה)*
  *   נר [4:1] שבת        – 2nd word at most 4 positions after the 1st
  *   חכמים [1:1-] תקנו   – also 1 position before (any order)
  *   פסקה: עגונה גוי      – same paragraph

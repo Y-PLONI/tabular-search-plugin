@@ -176,7 +176,7 @@
     const line = inputRow(app, {
       view: 'advanced',
       label: 'שאילתה בתחביר בר-אילן',
-      placeholder: 'למשל: 8: ($שומר/%מצא) #(אכל/גנב/מכר)',
+      placeholder: 'למשל: 8: ($שומר/%שמר) #(אכל/גנב/מכר)',
       get: function () { return s().text; },
       set: function (v) { s().text = v; },
       onEnter: function () { app.runSearch(); },
